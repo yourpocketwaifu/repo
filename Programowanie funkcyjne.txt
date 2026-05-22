@@ -1,0 +1,88 @@
+cats.sort((a, b) -> a.getAge() - b.getAge()); 
+nie rozumiem tego
+12:57Claude responded: 
+To jest lambda która zastępuje Comparator — mówi Javie jak porównać dwa koty.To jest lambda która zastępuje Comparator — mówi Javie jak porównać dwa koty.
+sort() potrzebuje wiedzieć który element jest "mniejszy". Dlatego przyjmuje funkcję która bierze dwa elementy i zwraca:
+
+liczbę ujemną → a jest przed b
+zero → równe
+liczbę dodatnią → b jest przed a
+
+
+
+Lambdy — skrócone funkcje
+java// zamiast pisać całą anonimową klasę, piszesz:
+(parametry) -> wynik
+
+// przykłady:
+cats.sort((a, b) -> a.getAge() - b.getAge());
+cats.removeIf(cat -> cat.getAge() < 2);
+cats.forEach(cat -> System.out.println(cat));
+cats.forEach(System.out::println); // jeszcze krótszy zapis
+
+Typy funkcyjne — interfejsy funkcyjne
+java// Predicate<T> — warunek, zwraca boolean
+Predicate<Cat> isOld = cat -> cat.getAge() > 5;
+cats.stream().filter(isOld).collect(Collectors.toList());
+
+// Function<T, R> — przekształcenie T → R
+Function<Cat, String> getName = cat -> cat.getName();
+// albo krócej:
+Function<Cat, String> getName = Cat::getName;
+
+// Consumer<T> — robi coś z elementem, nic nie zwraca
+Consumer<Cat> print = cat -> System.out.println(cat);
+cats.forEach(print);
+
+// Supplier<T> — nie przyjmuje nic, zwraca T
+Supplier<List<Cat>> newList = () -> new ArrayList<>();
+// albo krócej:
+Supplier<List<Cat>> newList = ArrayList::new;
+
+Referencje do metod — skrócony zapis lambd
+java// zamiast: cat -> cat.getName()
+Cat::getName          // referencja do metody instancji
+
+// zamiast: cat -> System.out.println(cat)
+System.out::println   // referencja do metody z obiektem
+
+// zamiast: path -> Product.fromCsv(path)
+Product::fromCsv      // referencja do metody statycznej
+
+// zamiast: () -> new ArrayList<>()
+ArrayList::new        // referencja do konstruktora
+To ostatnie pojawia się na kolokwium — w zadaniu z 2023 roku:
+java// metoda przyjmuje Function<Path, Product> — czyli fromCsv jako argument
+addProducts(NonFoodProduct::fromCsv, Path.of("data/nonfood"));
+addProducts(FoodProduct::fromCsv,    Path.of("data/food"));
+
+Optional — gdy wynik może nie istnieć
+java// Stream.min/max/findFirst zwracają Optional
+Optional<Cat> oldest = cats.stream()
+    .max(Comparator.comparingInt(Cat::getAge));
+
+oldest.isPresent();        // czy coś znaleziono
+oldest.get();              // pobierz (rzuca błąd jeśli pusty!)
+oldest.orElse(null);       // pobierz lub null
+oldest.orElseThrow();      // pobierz lub rzuć wyjątek
+
+Collectors — zbieranie wyników streamu
+java// do listy
+.collect(Collectors.toList());
+
+// do seta
+.collect(Collectors.toSet());
+
+// do stringa — łączenie
+.collect(Collectors.joining(", "));
+// np. "Mruczek, Burek, Łatka"
+
+// grupowanie — Map<klucz, List<elementy>>
+.collect(Collectors.groupingBy(
+    c -> c instanceof IndoorCat ? "indoor" : "outdoor"
+));
+
+// zliczanie po grupach — Map<klucz, Long>
+.collect(Collectors.groupingBy(Cat::getType, Collectors.counting()));
+
+Najważniejsze do zapamiętania to lambdy, referencje do metod (::) i Optional bo te trzy rzeczy pojawiają się praktycznie wszędzie.

@@ -1,0 +1,81 @@
+Na podstawie wszystkich kolokwiów które mi pokazałaś, oto co może być technicznie trudne:
+
+Matematyka która się pojawiała
+Geometria (2023 — mapa, wielokąty)
+java// odległość między dwoma punktami
+Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2))
+
+// czy punkt jest w wielokącie — algorytm ray casting (był na kolokwium!)
+// środek prostokąta z lewego górnego rogu
+double centerX = x + width / 2.0;
+double centerY = y + height / 2.0;
+Trygonometria (2024 — zegar)
+java// kąt wskazówki zegara w stopniach → SVG rotate
+// sekundy: 360 / 60 = 6 stopni na sekundę
+double angle = seconds * 6.0;
+
+// minuty płynnie (z uwzględnieniem sekund)
+double angle = minutes * 6.0 + seconds * 0.1;
+
+// godziny płynnie (z uwzględnieniem minut)
+double angle = (hours % 12) * 30.0 + minutes * 0.5;
+Strefy czasowe i długość geograficzna (2024)
+java// długość geo -180 do +180 → przesunięcie -12h do +12h
+// proporcjonalnie: longitude / 180.0 * 12.0
+double offset = longitude / 180.0 * 12.0; // w godzinach
+int offsetSeconds = (int)(offset * 3600);
+LocalTime localMean = time.plusSeconds(offsetSeconds);
+Inflacja (2023 — koszyk)
+java// wzór z treści zadania:
+(price2 - price1) / price1 * 100 / months * 12
+
+Trudne technicznie rzeczy które się pojawiały
+Parsowanie dat
+java// format amerykański z kolokwium 2021
+DateTimeFormatter fmt = DateTimeFormatter.ofPattern("M/d/yy");
+LocalDate date = LocalDate.parse("5/21/26", fmt);
+
+// standardowy
+LocalDate date = LocalDate.parse("2026-05-21");
+
+// różnica między datami w miesiącach
+long months = ChronoUnit.MONTHS.between(date1, date2);
+
+// czy data jest między dwoma innymi
+date.isAfter(start) && date.isBefore(end)
+// lub włącznie:
+!date.isBefore(start) && !date.isAfter(end)
+Klasa wewnętrzna statyczna vs niestatyczna
+java// niestatyczna (jak AdoptionRecord) — ma dostęp do pól Shelter
+public class Shelter {
+    public class AdoptionRecord { ... } // może używać Shelter.this.name
+}
+
+// statyczna — nie ma dostępu do pól klasy zewnętrznej
+public class Country {
+    private static class CountryColumns { // był na kolokwium 2021!
+        public final int firstColumnIndex;
+        public final int columnCount;
+    }
+}
+Rekurencja (kolokwium 2021 — prowincje)
+java// getDeaths dla kraju z prowincjami — sumuj rekurencyjnie
+public int getDeaths(LocalDate date) {
+    int total = 0;
+    for (Country province : provinces) {
+        total += province.getDeaths(date); // rekurencja!
+    }
+    return total;
+}
+Function jako argument metody
+java// przyjmuje metodę fromCsv jako parametr
+public static void addProducts(
+        Function<Path, Product> fromCsv, // tu przekazujesz metodę
+        Path dir) throws IOException {
+    try (var stream = Files.list(dir)) {
+        stream.forEach(path -> products.add(fromCsv.apply(path)));
+    }
+}
+
+// wywołanie
+addProducts(NonFoodProduct::fromCsv, Path.of("data/nonfood"));

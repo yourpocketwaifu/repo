@@ -1,0 +1,12 @@
+Schronisko: Kocia Przystań
+Liczba kotów: 6
+---
+Our indoor cat Wacław is 18 years old and this cutie's favourite spot is kanapa
+Our outdoor cat Burek is 7 years old and is not chipped
+Our outdoor cat Łatka is 5 years old and is chipped
+Our indoor cat Mruczek is 3 years old and this cutie's favourite spot is parapet
+Our indoor cat Zefir is 2 years old and this cutie's favourite spot is kosz
+Our indoor cat Ciastek is 1 years old and this cutie's favourite spot is poduszka
+---
+Adopcje: 1
+Burek -> Anna Kowalska (2026-05-22)

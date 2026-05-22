@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java OOP — Notatka na kolokwium</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #16161d;
+    --surface2: #1e1e28;
+    --border: #2a2a38;
+    --accent: #c084fc;
+    --accent2: #38bdf8;
+    --accent3: #4ade80;
+    --accent4: #fb923c;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --danger: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  header {
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+
+  header p {
+    color: var(--muted);
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .toc h3 {
+    color: var(--accent);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.3rem;
+  }
+
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    padding: 0.2rem 0;
+    transition: color 0.2s;
+  }
+
+  .toc a:hover { color: var(--accent2); }
+
+  section {
+    margin-bottom: 3rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-num {
+    background: var(--accent);
+    color: #000;
+    font-weight: 800;
+    font-size: 0.8rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent2);
+    margin: 1.5rem 0 0.6rem;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 0.93rem;
+    margin-bottom: 0.8rem;
+  }
+
+  strong { color: var(--text); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .card.purple { border-left: 3px solid var(--accent); }
+  .card.purple .card-title { color: var(--accent); }
+  .card.blue { border-left: 3px solid var(--accent2); }
+  .card.blue .card-title { color: var(--accent2); }
+  .card.green { border-left: 3px solid var(--accent3); }
+  .card.green .card-title { color: var(--accent3); }
+  .card.orange { border-left: 3px solid var(--accent4); }
+  .card.orange .card-title { color: var(--accent4); }
+  .card.red { border-left: 3px solid var(--danger); }
+  .card.red .card-title { color: var(--danger); }
+
+  pre {
+    background: #0a0a10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin: 0.8rem 0;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  .inline-code {
+    background: #0a0a10;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.1em 0.4em;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--accent3);
+  }
+
+  .kw { color: #c084fc; }
+  .type { color: #38bdf8; }
+  .str { color: #4ade80; }
+  .cmt { color: #475569; font-style: italic; }
+  .num { color: #fb923c; }
+  .ann { color: #fbbf24; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+    header h1 { font-size: 2rem; }
+  }
+
+  .tip {
+    background: #0d1f0d;
+    border: 1px solid #2d5a2d;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.88rem;
+    color: var(--accent3);
+    margin: 0.8rem 0;
+  }
+
+  .tip::before { content: "✓ "; font-weight: 700; }
+
+  .warn {
+    background: #1f0d0d;
+    border: 1px solid #5a2d2d;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.88rem;
+    color: var(--danger);
+    margin: 0.8rem 0;
+  }
+
+  .warn::before { content: "⚠ "; font-weight: 700; }
+
+  .tag {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15em 0.6em;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0.15rem;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 0.8rem 0;
+  }
+
+  th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+  }
+
+  td:first-child {
+    color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+  }
+
+  tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Java OOP<br>Notatka na kolokwium</h1>
+    <p>Na podstawie zadań laboratoryjnych · wszystkie najważniejsze wzorce z przykładami</p>
+  </header>
+
+  <div class="toc">
+    <h3>Spis treści</h3>
+    <div class="toc-grid">
+      <a href="#klasy">1. Klasy i pola</a>
+      <a href="#konstruktory">2. Konstruktory</a>
+      <a href="#akcesory">3. Akcesory i mutatory</a>
+      <a href="#modyfikatory">4. Modyfikatory dostępu</a>
+      <a href="#dziedziczenie">5. Dziedziczenie</a>
+      <a href="#abstrakcja">6. Klasy abstrakcyjne</a>
+      <a href="#interfejsy">7. Interfejsy</a>
+      <a href="#polimorfizm">8. Polimorfizm</a>
+      <a href="#kolekcje">9. Kolekcje (List, Set, Map)</a>
+      <a href="#comparable">10. Comparable i Comparator</a>
+      <a href="#wyjatki">11. Wyjątki</a>
+      <a href="#dekorator">12. Wzorzec Dekorator</a>
+      <a href="#builder">13. Wzorzec Builder</a>
+      <a href="#generyki">14. Generyki</a>
+      <a href="#funkcyjne">15. Programowanie funkcyjne</a>
+      <a href="#pliki">16. Pliki</a>
+      <a href="#rekordy">17. Rekordy</a>
+    </div>
+  </div>
+
+  <!-- 1. KLASY -->
+  <section id="klasy">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2>Klasy i pola</h2>
+    </div>
+
+    <p>Klasa to szablon obiektu. Pola to dane przechowywane w obiekcie.</p>
+
+    <div class="card purple">
+      <div class="card-title">Podstawowa klasa</div>
+      <pre><code><kw class="kw">public class</kw> <span class="type">Point</span> {
+    <span class="cmt">// pola prywatne — nie widoczne z zewnątrz</span>
+    <kw class="kw">private double</kw> x;
+    <kw class="kw">private double</kw> y;
+
+    <span class="cmt">// pole finalne — nie można zmienić po ustawieniu</span>
+    <kw class="kw">public final String</kw> label = <span class="str">"punkt"</span>;
+
+    <span class="cmt">// pole statyczne — wspólne dla wszystkich obiektów</span>
+    <kw class="kw">private static int</kw> count = <span class="num">0</span>;
+}</code></pre>
+    </div>
+
+    <div class="grid2">
+      <div class="card blue">
+        <div class="card-title">Kiedy private?</div>
+        <p>Prawie zawsze. Pola powinny być <strong>prywatne</strong> — dostęp przez akcesory/mutatory.</p>
+      </div>
+      <div class="card blue">
+        <div class="card-title">Kiedy public?</div>
+        <p>Tylko gdy pole jest <strong>final</strong> (stała) lub celowo publiczne jak w klasie <span class="inline-code">Style</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 2. KONSTRUKTORY -->
+  <section id="konstruktory">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2>Konstruktory</h2>
+    </div>
+
+    <p>Konstruktor to specjalna metoda wywoływana przy tworzeniu obiektu — ta sama nazwa co klasa, bez typu zwracanego.</p>
+
+    <div class="card purple">
+      <div class="card-title">Rodzaje konstruktorów</div>
+      <pre><code><kw class="kw">public class</kw> <span class="type">Point</span> {
+    <kw class="kw">private double</kw> x, y;
+
+    <span class="cmt">// 1. Bezargumentowy — domyślne wartości</span>
+    <kw class="kw">public</kw> <span class="type">Point</span>() {
+        <kw class="kw">this</kw>.x = <span class="num">0</span>;
+        <kw class="kw">this</kw>.y = <span class="num">0</span>;
+    }
+
+    <span class="cmt">// 2. Z argumentami — ustawia wartości</span>
+    <kw class="kw">public</kw> <span class="type">Point</span>(<kw class="kw">double</kw> x, <kw class="kw">double</kw> y) {
+        <kw class="kw">this</kw>.x = x;
+        <kw class="kw">this</kw>.y = y;
+    }
+
+    <span class="cmt">// 3. Kopiujący — tworzy niezależną kopię</span>
+    <kw class="kw">public</kw> <span class="type">Point</span>(<span class="type">Point</span> other) {
+        <kw class="kw">this</kw>.x = other.x;
+        <kw class="kw">this</kw>.y = other.y;
+    }
+}</code></pre>
+    </div>
+
+    <div class="warn">Konstruktor kopiujący jest kluczowy dla <strong>niewrażliwości na zmiany</strong> — bez niego obiekty mogą być modyfikowane z zewnątrz przez referencję.</div>
+
+    <div class="card blue">
+      <div class="card-title">Głęboka vs płytka kopia (Polygon)</div>
+      <pre><code><span class="cmt">// PŁYTKA kopia — tablica skopiowana, ale punkty to te same obiekty</span>
+<kw class="kw">this</kw>.points = Arrays.copyOf(other.points, other.points.length);
+
+<span class="cmt">// GŁĘBOKA kopia — każdy punkt to nowy, niezależny obiekt</span>
+<kw class="kw">this</kw>.points = <kw class="kw">new</kw> <span class="type">Point</span>[other.points.length];
+<kw class="kw">for</kw> (<kw class="kw">int</kw> i = <span class="num">0</span>; i &lt; other.points.length; i++) {
+    <kw class="kw">this</kw>.points[i] = <kw class="kw">new</kw> <span class="type">Point</span>(other.points[i]); <span class="cmt">// konstruktor kopiujący</span>
+}</code></pre>
+    </div>
+
+    <div class="card green">
+      <div class="card-title">super() — wywołanie konstruktora rodzica</div>
+      <pre><code><kw class="kw">public class</kw> <span class="type">Polygon</span> <kw class="kw">extends</kw> <span class="type">Shape</span> {
+    <kw class="kw">public</kw> <span class="type">Polygon</span>(<span class="type">Point</span>[] points, <span class="type">Style</span> style) {
+        <kw class="kw">super</kw>(style); <span class="cmt">// MUSI być pierwszą linią!</span>
+        <kw class="kw">this</kw>.points = ...;
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 3. AKCESORY -->
+  <section id="akcesory">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2>Akcesory i mutatory</h2>
+    </div>
+
+    <p><strong>Akcesor (getter)</strong> — zwraca wartość pola. <strong>Mutator (setter)</strong> — ustawia wartość pola.</p>
+
+    <div class="card purple">
+      <div class="card-title">Wzorzec</div>
+      <pre><code><kw class="kw">public double</kw> getX() { <kw class="kw">return this</kw>.x; }        <span class="cmt">// akcesor</span>
+<kw class="kw">public void</kw> setX(<kw class="kw">double</kw> x) { <kw class="kw">this</kw>.x = x; }    <span class="cmt">// mutator</span></code></pre>
+    </div>
+
+    <div class="tip">Jeśli klasa ma być <strong>niemutowalna</strong> (jak rekord) — tylko gettery, bez setterów.</div>
+
+    <div class="warn">Jeśli akcesor zwraca obiekt mutowalny (np. Point), zwróć jego <strong>kopię</strong>, nie oryginał — inaczej naruszasz hermetyzację.</div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 4. MODYFIKATORY DOSTĘPU -->
+  <section id="modyfikatory">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2>Modyfikatory dostępu</h2>
+    </div>
+
+    <table>
+      <tr>
+        <th>Modyfikator</th>
+        <th>Widoczność</th>
+        <th>Kiedy używać</th>
+      </tr>
+      <tr>
+        <td>public</td>
+        <td>wszędzie</td>
+        <td>metody API, konstruktory, stałe</td>
+      </tr>
+      <tr>
+        <td>protected</td>
+        <td>klasa + podklasy + pakiet</td>
+        <td>pola w klasach abstrakcyjnych (np. style w Shape)</td>
+      </tr>
+      <tr>
+        <td>private</td>
+        <td>tylko ta klasa</td>
+        <td>prawie wszystkie pola</td>
+      </tr>
+      <tr>
+        <td>(brak)</td>
+        <td>pakiet</td>
+        <td>rzadko używany</td>
+      </tr>
+    </table>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 5. DZIEDZICZENIE -->
+  <section id="dziedziczenie">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2>Dziedziczenie</h2>
+    </div>
+
+    <p>Klasa potomna (<span class="inline-code">extends</span>) dziedziczy pola i metody klasy nadrzędnej.</p>
+
+    <div class="card purple">
+      <div class="card-title">Przykład z projektu</div>
+      <pre><code><kw class="kw">public abstract class</kw> <span class="type">Shape</span> {
+    <kw class="kw">protected</kw> <span class="type">Style</span> style;     <span class="cmt">// protected — dostępne w podklasach</span>
+
+    <kw class="kw">public</kw> <span class="type">Shape</span>(<span class="type">Style</span> style) {
+        <kw class="kw">this</kw>.style = style;
+    }
+
+    <kw class="kw">public abstract</kw> <span class="type">String</span> toSvg();
+}
+
+<kw class="kw">public class</kw> <span class="type">Polygon</span> <kw class="kw">extends</kw> <span class="type">Shape</span> {
+    <kw class="kw">private</kw> <span class="type">Point</span>[] points;
+
+    <kw class="kw">public</kw> <span class="type">Polygon</span>(<span class="type">Point</span>[] points, <span class="type">Style</span> style) {
+        <kw class="kw">super</kw>(style);           <span class="cmt">// wywołanie konstruktora Shape</span>
+        <kw class="kw">this</kw>.points = ...;
+    }
+
+    <span class="ann">@Override</span>
+    <kw class="kw">public</kw> <span class="type">String</span> toSvg() {
+        <span class="cmt">// własna implementacja</span>
+    }
+}
+
+<kw class="kw">public class</kw> <span class="type">SolidFilledPolygon</span> <kw class="kw">extends</kw> <span class="type">Polygon</span> {
+    <kw class="kw">private</kw> <span class="type">String</span> color;
+
+    <span class="ann">@Override</span>
+    <kw class="kw">public</kw> <span class="type">String</span> toSvg() {
+        <kw class="kw">return super</kw>.toSvg(                  <span class="cmt">// wywołanie metody rodzica</span>
+            <span class="type">String</span>.format(<span class="str">"fill=\"%s\""</span>, color)
+        );
+    }
+}</code></pre>
+    </div>
+
+    <div class="grid2">
+      <div class="card blue">
+        <div class="card-title">super — słowo kluczowe</div>
+        <p><span class="inline-code">super(args)</span> — wywołuje konstruktor rodzica (musi być 1. linia)</p>
+        <p><span class="inline-code">super.metoda()</span> — wywołuje metodę rodzica z poziomu nadpisanej metody</p>
+      </div>
+      <div class="card blue">
+        <div class="card-title">@Override</div>
+        <p>Adnotacja informuje kompilator że nadpisujesz metodę. Nie jest obowiązkowa, ale kompilator zgłosi błąd jeśli przypadkowo literówkujesz nazwę.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 6. KLASY ABSTRAKCYJNE -->
+  <section id="abstrakcja">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2>Klasy abstrakcyjne</h2>
+    </div>
+
+    <p>Klasa abstrakcyjna to klasa, której <strong>nie można zinstancjonować</strong> bezpośrednio. Może mieć metody abstrakcyjne (bez ciała) i zwykłe (z ciałem).</p>
+
+    <div class="card purple">
+      <div class="card-title">Zasady</div>
+      <pre><code><kw class="kw">public abstract class</kw> <span class="type">Shape</span> {
+    <kw class="kw">protected</kw> <span class="type">Style</span> style;
+
+    <kw class="kw">public</kw> <span class="type">Shape</span>(<span class="type">Style</span> style) { <kw class="kw">this</kw>.style = style; }
+
+    <span class="cmt">// abstrakcyjna — brak ciała, podklasa MUSI ją zaimplementować</span>
+    <kw class="kw">public abstract</kw> <span class="type">String</span> toSvg();
+
+    <span class="cmt">// zwykła — ma ciało, podklasa MOŻE ją nadpisać</span>
+    <kw class="kw">public</kw> <span class="type">String</span> describe() { <kw class="kw">return</kw> <span class="str">"Figura geometryczna"</span>; }
+}</code></pre>
+    </div>
+
+    <div class="warn">Jeśli podklasa nie zaimplementuje wszystkich metod abstrakcyjnych — <strong>błąd kompilacji</strong>.</div>
+
+    <table>
+      <tr><th></th><th>Klasa abstrakcyjna</th><th>Interfejs</th></tr>
+      <tr><td>pola</td><td>tak (w tym protected)</td><td>tylko stałe (public static final)</td></tr>
+      <tr><td>konstruktor</td><td>tak</td><td>nie</td></tr>
+      <tr><td>dziedziczenie</td><td>tylko jedna</td><td>wiele naraz</td></tr>
+      <tr><td>metody z ciałem</td><td>tak</td><td>tylko default</td></tr>
+    </table>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 7. INTERFEJSY -->
+  <section id="interfejsy">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2>Interfejsy</h2>
+    </div>
+
+    <p>Interfejs to kontrakt — klasa implementująca go <strong>musi</strong> dostarczyć wszystkich jego metod.</p>
+
+    <div class="card purple">
+      <div class="card-title">Definicja i implementacja</div>
+      <pre><code><span class="cmt">// Definicja interfejsu</span>
+<kw class="kw">public interface</kw> <span class="type">Shape</span> {
+    <span class="type">String</span> toSvg(<span class="type">String</span> params);  <span class="cmt">// metoda bez ciała</span>
+
+    <span class="cmt">// metoda domyślna — ma ciało, można nadpisać</span>
+    <kw class="kw">default</kw> <span class="type">String</span> toSvg() {
+        <kw class="kw">return</kw> toSvg(<span class="str">""</span>);
+    }
+}
+
+<span class="cmt">// Klasa implementuje interfejs</span>
+<kw class="kw">public class</kw> <span class="type">Polygon</span> <kw class="kw">implements</kw> <span class="type">Shape</span> {
+    <span class="ann">@Override</span>
+    <kw class="kw">public</kw> <span class="type">String</span> toSvg(<span class="type">String</span> params) {
+        <kw class="kw">return</kw> <span class="type">String</span>.format(<span class="str">"&lt;polygon points=\"%s\" %s /&gt;"</span>, ..., params);
+    }
+}
+
+<span class="cmt">// Klasa może implementować WIELE interfejsów</span>
+<kw class="kw">public class</kw> <span class="type">Person</span> <kw class="kw">implements</kw> <span class="type">Comparable</span>&lt;<span class="type">Person</span>&gt;, <span class="type">Serializable</span> { ... }</code></pre>
+    </div>
+
+    <div class="card blue">
+      <div class="card-title">Interfejs Comparable — sortowanie własnych obiektów</div>
+      <pre><code><kw class="kw">public class</kw> <span class="type">Person</span> <kw class="kw">implements</kw> <span class="type">Comparable</span>&lt;<span class="type">Person</span>&gt; {
+    <kw class="kw">private</kw> <span class="type">LocalDate</span> birthday;
+
+    <span class="ann">@Override</span>
+    <kw class="kw">public int</kw> compareTo(<span class="type">Person</span> other) {
+        <kw class="kw">return this</kw>.birthday.compareTo(other.birthday);
+        <span class="cmt">// ujemna = this wcześniejsza, 0 = równe, dodatnia = this późniejsza</span>
+    }
+}
+
+<span class="cmt">// Teraz można sortować:</span>
+<span class="type">Collections</span>.sort(people);
+people.sort(<span class="type">Comparator</span>.naturalOrder());</code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 8. POLIMORFIZM -->
+  <section id="polimorfizm">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2>Polimorfizm</h2>
+    </div>
+
+    <p>Polimorfizm = jeden typ zmiennej, różne zachowanie w zależności od rzeczywistego obiektu.</p>
+
+    <div class="card purple">
+      <div class="card-title">Przykład z SvgScene</div>
+      <pre><code><span class="cmt">// Tablica przechowuje różne typy — wszystkie są Shape</span>
+<span class="type">Shape</span>[] shapes = <kw class="kw">new</kw> <span class="type">Shape</span>[<span class="num">10</span>];
+shapes[<span class="num">0</span>] = <kw class="kw">new</kw> <span class="type">Polygon</span>(...);   <span class="cmt">// Polygon to Shape</span>
+shapes[<span class="num">1</span>] = <kw class="kw">new</kw> <span class="type">Ellipse</span>(...);   <span class="cmt">// Ellipse to Shape</span>
+
+<span class="cmt">// Każdy wywołuje SWOJĄ wersję toSvg()</span>
+<kw class="kw">for</kw> (<span class="type">Shape</span> s : shapes) {
+    System.out.println(s.toSvg());  <span class="cmt">// polimorficzne wywołanie</span>
+}</code></pre>
+    </div>
+
+    <div class="tip">Polimorfizm działa dzięki temu, że Java w czasie działania programu sprawdza <strong>rzeczywisty typ</strong> obiektu, nie typ zmiennej.</div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 9. KOLEKCJE -->
+  <section id="kolekcje">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <h2>Kolekcje — List, Set, Map</h2>
+    </div>
+
+    <table>
+      <tr><th>Typ</th><th>Implementacja</th><th>Cechy</th><th>Kiedy używać</th></tr>
+      <tr><td>List&lt;T&gt;</td><td>ArrayList</td><td>kolejność, duplikaty OK, dostęp po indeksie</td><td>lista dzieci, lista osób</td></tr>
+      <tr><td>Set&lt;T&gt;</td><td>HashSet</td><td>brak duplikatów, brak kolejności</td><td>zbiór unikalnych dzieci</td></tr>
+      <tr><td>Map&lt;K,V&gt;</td><td>HashMap</td><td>pary klucz→wartość, klucz unikalny</td><td>słownik osób po nazwisku</td></tr>
+    </table>
+
+    <div class="card purple">
+      <div class="card-title">List — najczęstsze operacje</div>
+      <pre><code><span class="type">List</span>&lt;<span class="type">Person</span>&gt; people = <kw class="kw">new</kw> <span class="type">ArrayList</span>&lt;&gt;();
+people.add(person);               <span class="cmt">// dodaj</span>
+people.get(<span class="num">0</span>);                    <span class="cmt">// pobierz po indeksie</span>
+people.size();                    <span class="cmt">// rozmiar</span>
+people.remove(person);            <span class="cmt">// usuń</span>
+people.isEmpty();                 <span class="cmt">// czy pusta</span>
+people.sort(<span class="type">Comparator</span>.naturalOrder()); <span class="cmt">// sortuj</span>
+
+<span class="cmt">// Pętla for-each</span>
+<kw class="kw">for</kw> (<span class="type">Person</span> p : people) { ... }</code></pre>
+    </div>
+
+    <div class="card blue">
+      <div class="card-title">Set — najczęstsze operacje</div>
+      <pre><code><span class="type">Set</span>&lt;<span class="type">Person</span>&gt; children = <kw class="kw">new</kw> <span class="type">HashSet</span>&lt;&gt;();
+<kw class="kw">boolean</kw> added = children.add(child);   <span class="cmt">// true = dodano, false = już było</span>
+children.contains(child);              <span class="cmt">// czy zawiera</span>
+children.isEmpty();                    <span class="cmt">// czy pusty</span>
+children.size();                       <span class="cmt">// rozmiar</span>
+
+<span class="cmt">// Uwaga: Set nie ma get(index) — iteruj przez for-each</span>
+<kw class="kw">for</kw> (<span class="type">Person</span> p : children) { ... }</code></pre>
+    </div>
+
+    <div class="card green">
+      <div class="card-title">Map — najczęstsze operacje</div>
+      <pre><code><span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Person</span>&gt; family = <kw class="kw">new</kw> <span class="type">HashMap</span>&lt;&gt;();
+family.put(<span class="str">"Jan Kowalski"</span>, jan);      <span class="cmt">// dodaj/nadpisz</span>
+family.get(<span class="str">"Jan Kowalski"</span>);           <span class="cmt">// pobierz (null jeśli brak)</span>
+family.containsKey(<span class="str">"Jan Kowalski"</span>);  <span class="cmt">// czy klucz istnieje</span>
+
+<span class="cmt">// Map z listami — wielu pod jednym kluczem</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">Person</span>&gt;&gt; multiFamily = <kw class="kw">new</kw> <span class="type">HashMap</span>&lt;&gt;();
+multiFamily.computeIfAbsent(key, k -> <kw class="kw">new</kw> <span class="type">ArrayList</span>&lt;&gt;()).add(person);</code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 10. COMPARABLE I COMPARATOR -->
+  <section id="comparable">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>Comparable i Comparator</h2>
+    </div>
+
+    <div class="grid2">
+      <div class="card purple">
+        <div class="card-title">Comparable — naturalne sortowanie</div>
+        <p>Klasa implementuje <span class="inline-code">compareTo()</span> — definiuje jak obiekty się porównują domyślnie.</p>
+        <pre><code>people.sort(<span class="type">Comparator</span>.naturalOrder());
+<span class="type">Collections</span>.sort(people);</code></pre>
+      </div>
+      <div class="card blue">
+        <div class="card-title">Comparator — niestandardowe sortowanie</div>
+        <p>Tworzysz osobny obiekt/lambdę, która porównuje dwa obiekty.</p>
+        <pre><code><span class="cmt">// od najstarszego do najmłodszego</span>
+people.sort((a, b) ->
+    a.getBirthday().compareTo(b.getBirthday())
+);</code></pre>
+      </div>
+    </div>
+
+    <div class="card green">
+      <div class="card-title">Sortowanie z Comparator — wzorce</div>
+      <pre><code><span class="cmt">// naturalny porządek (wymaga Comparable)</span>
+list.sort(<span class="type">Comparator</span>.naturalOrder());
+
+<span class="cmt">// odwrócony</span>
+list.sort(<span class="type">Comparator</span>.reverseOrder());
+
+<span class="cmt">// po konkretnym polu</span>
+list.sort(<span class="type">Comparator</span>.comparing(<span class="type">Person</span>::getBirthday));
+
+<span class="cmt">// malejąco po polu</span>
+list.sort(<span class="type">Comparator</span>.comparing(<span class="type">Person</span>::getBirthday).reversed());</code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 11. WYJĄTKI -->
+  <section id="wyjatki">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>Wyjątki</h2>
+    </div>
+
+    <div class="card purple">
+      <div class="card-title">Własny wyjątek</div>
+      <pre><code><span class="cmt">// Definiujemy własny wyjątek</span>
+<kw class="kw">public class</kw> <span class="type">NegativeLifespanException</span> <kw class="kw">extends</kw> <span class="type">Exception</span> {
+    <kw class="kw">public</kw> <span class="type">NegativeLifespanException</span>(<span class="type">String</span> name, <span class="type">LocalDate</span> birth, <span class="type">LocalDate</span> death) {
+        <kw class="kw">super</kw>(<span class="str">"Osoba "</span> + name + <span class="str">" ma datę śmierci wcześniejszą niż urodzin: "</span>
+              + birth + <span class="str">" -> "</span> + death);
+    }
+}
+
+<span class="cmt">// Rzucamy wyjątek</span>
+<kw class="kw">if</kw> (death.isBefore(birth)) {
+    <kw class="kw">throw new</kw> <span class="type">NegativeLifespanException</span>(name, birth, death);
+}
+
+<span class="cmt">// Łapiemy wyjątek</span>
+<kw class="kw">try</kw> {
+    <span class="type">Person</span> p = <span class="type">Person</span>.fromCsvLine(line);
+} <kw class="kw">catch</kw> (<span class="type">NegativeLifespanException</span> e) {
+    System.out.println(e.getMessage());
+}</code></pre>
+    </div>
+
+    <table>
+      <tr><th>Typ wyjątku</th><th>Opis</th><th>Przykład</th></tr>
+      <tr><td>Exception</td><td>sprawdzany — trzeba obsłużyć lub zadeklarować throws</td><td>NegativeLifespanException</td></tr>
+      <tr><td>RuntimeException</td><td>niesprawdzany — nie trzeba obsługiwać</td><td>NullPointerException</td></tr>
+      <tr><td>IndexOutOfBoundsException</td><td>RuntimeException — zły indeks</td><td>brak kodu w słowniku</td></tr>
+    </table>
+
+    <div class="card blue">
+      <div class="card-title">throws w sygnaturze metody</div>
+      <pre><code><span class="cmt">// Jeśli rzucasz checked exception, musisz to zadeklarować</span>
+<kw class="kw">public static</kw> <span class="type">Person</span> fromCsvLine(<span class="type">String</span> line) <kw class="kw">throws</kw> <span class="type">NegativeLifespanException</span> {
+    ...
+}</code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 12. DEKORATOR -->
+  <section id="dekorator">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <h2>Wzorzec Dekorator</h2>
+    </div>
+
+    <p>Dekorator opakowuje obiekt i rozszerza jego zachowanie, nie zmieniając oryginalnej klasy. Przydatny gdy chcesz dodawać funkcje dynamicznie.</p>
+
+    <div class="card purple">
+      <div class="card-title">Struktura z projektu</div>
+      <pre><code><span class="cmt">// Bazowy dekorator — implementuje interfejs i trzyma dekorowany obiekt</span>
+<kw class="kw">public class</kw> <span class="type">ShapeDecorator</span> <kw class="kw">implements</kw> <span class="type">Shape</span> {
+    <kw class="kw">protected</kw> <span class="type">Shape</span> decoratedShape;
+
+    <kw class="kw">public</kw> <span class="type">ShapeDecorator</span>(<span class="type">Shape</span> shape) {
+        <kw class="kw">this</kw>.decoratedShape = shape;
+    }
+
+    <span class="ann">@Override</span>
+    <kw class="kw">public</kw> <span class="type">String</span> toSvg(<span class="type">String</span> params) {
+        <kw class="kw">return</kw> decoratedShape.toSvg(params); <span class="cmt">// przekazuje dalej</span>
+    }
+}
+
+<span class="cmt">// Konkretny dekorator — dodaje kolor wypełnienia</span>
+<kw class="kw">public class</kw> <span class="type">SolidFillShapeDecorator</span> <kw class="kw">extends</kw> <span class="type">ShapeDecorator</span> {
+    <kw class="kw">private</kw> <span class="type">String</span> color;
+
+    <kw class="kw">public</kw> <span class="type">SolidFillShapeDecorator</span>(<span class="type">Shape</span> shape, <span class="type">String</span> color) {
+        <kw class="kw">super</kw>(shape);
+        <kw class="kw">this</kw>.color = color;
+    }
+
+    <span class="ann">@Override</span>
+    <kw class="kw">public</kw> <span class="type">String</span> toSvg(<span class="type">String</span> params) {
+        <kw class="kw">return</kw> decoratedShape.toSvg(
+            <span class="type">String</span>.format(<span class="str">"fill=\"%s\" %s"</span>, color, params)
+        );
+    }
+}
+
+<span class="cmt">// Użycie — dekoratory można układać w stos</span>
+<span class="type">Shape</span> polygon = <kw class="kw">new</kw> <span class="type">Polygon</span>(...);
+<span class="type">Shape</span> filled = <kw class="kw">new</kw> <span class="type">SolidFillShapeDecorator</span>(polygon, <span class="str">"red"</span>);
+<span class="type">Shape</span> stroked = <kw class="kw">new</kw> <span class="type">StrokeShapeDecorator</span>(filled, <span class="str">"black"</span>, <span class="num">2.0</span>);</code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 13. BUILDER -->
+  <section id="builder">
+    <div class="section-header">
+      <div class="section-num">13</div>
+      <h2>Wzorzec Builder</h2>
+    </div>
+
+    <p>Builder buduje obiekt krok po kroku. Każda metoda zwraca <span class="inline-code">this</span> (sam builder) co pozwala na łańcuchowanie wywołań.</p>
+
+    <div class="card purple">
+      <div class="card-title">Przykład z TransformationDecorator</div>
+      <pre><code><kw class="kw">public class</kw> <span class="type">TransformationDecorator</span> <kw class="kw">implements</kw> <span class="type">Shape</span> {
+    <kw class="kw">private</kw> <span class="type">String</span> transform;
+
+    <kw class="kw">public static class</kw> <span class="type">Builder</span> {
+        <kw class="kw">private</kw> <span class="type">String</span> transform = <span class="str">""</span>;
+
+        <kw class="kw">public</kw> <span class="type">Builder</span> translate(<span class="type">Vec2</span> t) {
+            transform += <span class="type">String</span>.format(<span class="str">"translate(%f,%f) "</span>, t.x(), t.y());
+            <kw class="kw">return this</kw>; <span class="cmt">// zwraca siebie — umożliwia łańcuchowanie</span>
+        }
+
+        <kw class="kw">public</kw> <span class="type">Builder</span> rotate(<kw class="kw">float</kw> angle, <span class="type">Vec2</span> center) {
+            transform += <span class="type">String</span>.format(<span class="str">"rotate(%f,%f,%f) "</span>, angle, center.x(), center.y());
+            <kw class="kw">return this</kw>;
+        }
+
+        <kw class="kw">public</kw> <span class="type">TransformationDecorator</span> build(<span class="type">Shape</span> shape) {
+            <kw class="kw">return new</kw> <span class="type">TransformationDecorator</span>(shape, transform);
+        }
+    }
+}
+
+<span class="cmt">// Użycie — łańcuchowanie wywołań</span>
+<span class="type">Shape</span> transformed = <kw class="kw">new</kw> <span class="type">TransformationDecorator</span>.<span class="type">Builder</span>()
+    .translate(<kw class="kw">new</kw> <span class="type">Vec2</span>(<span class="num">10</span>, <span class="num">20</span>))
+    .rotate(<span class="num">45</span>, <kw class="kw">new</kw> <span class="type">Vec2</span>(<span class="num">0</span>, <span class="num">0</span>))
+    .build(polygon);</code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 14. GENERYKI -->
+  <section id="generyki">
+    <div class="section-header">
+      <div class="section-num">14</div>
+      <h2>Generyki (typy szablonowe)</h2>
+    </div>
+
+    <p>Generyki pozwalają pisać kod działający dla dowolnego typu.</p>
+
+    <div class="card purple">
+      <div class="card-title">Klasa generyczna i metoda generyczna</div>
+      <pre><code><span class="cmt">// Klasa generyczna — T to placeholder na typ</span>
+<kw class="kw">public class</kw> <span class="type">CustomList</span>&lt;T&gt; {
+    <kw class="kw">public void</kw> addLast(T value) { ... }
+    <kw class="kw">public</kw> T getLast() { ... }
+}
+
+<span class="cmt">// Metoda generyczna — filtruje listę po klasie</span>
+<kw class="kw">public static</kw> &lt;T&gt; <span class="type">List</span>&lt;T&gt; filterByClass(<span class="type">List</span>&lt;?&gt; list, <span class="type">Class</span>&lt;T&gt; clazz) {
+    <span class="type">List</span>&lt;T&gt; result = <kw class="kw">new</kw> <span class="type">ArrayList</span>&lt;&gt;();
+    <kw class="kw">for</kw> (<span class="type">Object</span> obj : list) {
+        <kw class="kw">if</kw> (clazz.isInstance(obj)) {
+            result.add(clazz.cast(obj));
+        }
+    }
+    <kw class="kw">return</kw> result;
+}
+
+<span class="cmt">// Ograniczenie typu — T musi być podtypem Comparable</span>
+<kw class="kw">public static</kw> &lt;T <kw class="kw">extends</kw> <span class="type">Comparable</span>&lt;T&gt;&gt; <kw class="kw">long</kw> countInRange(
+        <span class="type">List</span>&lt;T&gt; list, T min, T max) {
+    <kw class="kw">return</kw> list.stream()
+        .filter(x -> x.compareTo(min) > <span class="num">0</span> && x.compareTo(max) &lt; <span class="num">0</span>)
+        .count();
+}</code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 15. PROGRAMOWANIE FUNKCYJNE -->
+  <section id="funkcyjne">
+    <div class="section-header">
+      <div class="section-num">15</div>
+      <h2>Programowanie funkcyjne — Lambda, Stream</h2>
+    </div>
+
+    <div class="card purple">
+      <div class="card-title">Lambdy — skrócone funkcje anonimowe</div>
+      <pre><code><span class="cmt">// Predicate — warunek (true/false)</span>
+<span class="type">Predicate</span>&lt;<span class="type">Person</span>&gt; isAlive = p -> p.getDeathDate() == <kw class="kw">null</kw>;
+
+<span class="cmt">// Function — przekształcenie</span>
+<span class="type">Function</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; yellowy = s -> s + <span class="str">" #yellow"</span>;
+<span class="type">Function</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; noChange = s -> s;
+
+<span class="cmt">// Comparator jako lambda</span>
+people.sort((a, b) -> a.getBirthday().compareTo(b.getBirthday()));</code></pre>
+    </div>
+
+    <div class="card blue">
+      <div class="card-title">Stream — przetwarzanie kolekcji</div>
+      <pre><code><span class="cmt">// Filtrowanie i zbieranie</span>
+<span class="type">List</span>&lt;<span class="type">Person</span>&gt; alive = people.stream()
+    .filter(p -> p.getDeathDate() == <kw class="kw">null</kw>)
+    .collect(<span class="type">Collectors</span>.toList());
+
+<span class="cmt">// Sortowanie</span>
+<span class="type">List</span>&lt;<span class="type">Person</span>&gt; sorted = people.stream()
+    .sorted(<span class="type">Comparator</span>.comparing(<span class="type">Person</span>::getBirthday))
+    .collect(<span class="type">Collectors</span>.toList());
+
+<span class="cmt">// Najstarsza żyjąca osoba</span>
+<span class="type">Optional</span>&lt;<span class="type">Person</span>&gt; oldest = people.stream()
+    .filter(p -> p.getDeathDate() == <kw class="kw">null</kw>)
+    .min(<span class="type">Comparator</span>.comparing(<span class="type">Person</span>::getBirthday));
+
+<span class="cmt">// n najniebezpieczniejszych chorób — malejąco</span>
+<span class="type">List</span>&lt;<span class="type">DeathCauseStatistic</span>&gt; top = stats.stream()
+    .sorted((a, b) -> b.getDeaths(age) - a.getDeaths(age))
+    .limit(n)
+    .collect(<span class="type">Collectors</span>.toList());</code></pre>
+    </div>
+
+    <table>
+      <tr><th>Operacja</th><th>Opis</th></tr>
+      <tr><td>.filter(predicate)</td><td>zostawia tylko elementy spełniające warunek</td></tr>
+      <tr><td>.map(function)</td><td>przekształca każdy element</td></tr>
+      <tr><td>.sorted(comparator)</td><td>sortuje</td></tr>
+      <tr><td>.limit(n)</td><td>bierze pierwsze n elementów</td></tr>
+      <tr><td>.collect(toList())</td><td>zbiera wyniki do listy</td></tr>
+      <tr><td>.count()</td><td>zlicza elementy</td></tr>
+      <tr><td>.min() / .max()</td><td>minimum / maksimum — zwraca Optional</td></tr>
+    </table>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 16. PLIKI -->
+  <section id="pliki">
+    <div class="section-header">
+      <div class="section-num">16</div>
+      <h2>Pliki</h2>
+    </div>
+
+    <div class="card purple">
+      <div class="card-title">Czytanie pliku CSV/tekstowego</div>
+      <pre><code><span class="kw">try</span> (<span class="type">BufferedReader</span> br = <span class="type">Files</span>.newBufferedReader(<span class="type">Path</span>.of(path))) {
+    <span class="type">String</span> line;
+    <span class="kw">while</span> ((line = br.readLine()) != <kw class="kw">null</kw>) {
+        <span class="cmt">// przetwarzaj linię</span>
+        <span class="type">String</span>[] parts = line.split(<span class="str">"\t"</span>); <span class="cmt">// split po tabulatorze</span>
+    }
+} <kw class="kw">catch</kw> (<span class="type">IOException</span> e) {
+    e.printStackTrace();
+}</code></pre>
+    </div>
+
+    <div class="card blue">
+      <div class="card-title">Zapis do pliku tekstowego (SVG)</div>
+      <pre><code><kw class="kw">try</kw> (<span class="type">PrintWriter</span> pw = <kw class="kw">new</kw> <span class="type">PrintWriter</span>(<span class="type">Files</span>.newBufferedWriter(<span class="type">Path</span>.of(path)))) {
+    pw.println(<span class="str">"&lt;svg ...&gt;"</span>);
+    pw.println(content);
+    pw.println(<span class="str">"&lt;/svg&gt;"</span>);
+}</code></pre>
+    </div>
+
+    <div class="card green">
+      <div class="card-title">Plik binarny (serializacja)</div>
+      <pre><code><span class="cmt">// Zapis</span>
+<kw class="kw">try</kw> (<span class="type">ObjectOutputStream</span> oos = <kw class="kw">new</kw> <span class="type">ObjectOutputStream</span>(
+        <kw class="kw">new</kw> <span class="type">FileOutputStream</span>(path))) {
+    oos.writeObject(list);
+}
+
+<span class="cmt">// Odczyt</span>
+<kw class="kw">try</kw> (<span class="type">ObjectInputStream</span> ois = <kw class="kw">new</kw> <span class="type">ObjectInputStream</span>(
+        <kw class="kw">new</kw> <span class="type">FileInputStream</span>(path))) {
+    <span class="type">List</span>&lt;<span class="type">Person</span>&gt; list = (<span class="type">List</span>&lt;<span class="type">Person</span>&gt;) ois.readObject();
+}
+<span class="cmt">// Klasa musi implementować Serializable!</span></code></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 17. REKORDY -->
+  <section id="rekordy">
+    <div class="section-header">
+      <div class="section-num">17</div>
+      <h2>Rekordy (record)</h2>
+    </div>
+
+    <p>Rekord to uproszczona niemutowalna klasa — Java automatycznie generuje konstruktor, gettery, equals, hashCode i toString.</p>
+
+    <div class="card purple">
+      <div class="card-title">Definicja i użycie</div>
+      <pre><code><span class="cmt">// Definicja — krótka składnia</span>
+<kw class="kw">public record</kw> <span class="type">BoundingBox</span>(<kw class="kw">double</kw> x, <kw class="kw">double</kw> y, <kw class="kw">double</kw> width, <kw class="kw">double</kw> height) {}
+
+<span class="cmt">// Zamiast klasy Point można użyć rekordu Vec2</span>
+<kw class="kw">public record</kw> <span class="type">Vec2</span>(<kw class="kw">double</kw> x, <kw class="kw">double</kw> y) {}
+
+<span class="cmt">// Użycie</span>
+<span class="type">Vec2</span> point = <kw class="kw">new</kw> <span class="type">Vec2</span>(<span class="num">3.0</span>, <span class="num">4.0</span>);
+point.x();   <span class="cmt">// getter — uwaga: x() nie getX()!</span>
+point.y();</code></pre>
+    </div>
+
+    <div class="grid2">
+      <div class="card blue">
+        <div class="card-title">Rekord vs klasa</div>
+        <p><span class="inline-code">record</span> — niemutowalny, gettery jako <span class="inline-code">x()</span> nie <span class="inline-code">getX()</span>, brak setterów, automatyczne equals/hashCode</p>
+      </div>
+      <div class="card orange">
+        <div class="card-title">Kiedy rekord?</div>
+        <p>Gdy obiekt jest prostym nośnikiem danych i nie ma być modyfikowany — np. punkt, bounding box, wynik obliczeń.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- METODY STATYCZNE WYTWÓRCZE -->
+  <section>
+    <div class="section-header">
+      <div class="section-num" style="background:var(--accent4)">+</div>
+      <h2>Metody statyczne wytwórcze</h2>
+    </div>
+
+    <p>Statyczna metoda wytwórcza (<em>factory method</em>) tworzy i zwraca obiekt — alternatywa dla konstruktora z czytelniejszą nazwą.</p>
+
+    <div class="card orange">
+      <div class="card-title">Przykłady z projektu</div>
+      <pre><code><span class="cmt">// Tworzy kwadrat z przekątnej — nazwa mówi co robi</span>
+<kw class="kw">public static</kw> <span class="type">Polygon</span> square(<span class="type">Segment</span> diagonal, <span class="type">Style</span> style) {
+    <span class="cmt">// oblicz 4 punkty kwadratu...</span>
+    <kw class="kw">return new</kw> <span class="type">Polygon</span>(points, style);
+}
+
+<span class="cmt">// Tworzy obiekt z linii CSV</span>
+<kw class="kw">public static</kw> <span class="type">Person</span> fromCsvLine(<span class="type">String</span> line) {
+    <span class="type">String</span>[] parts = line.split(<span class="str">","</span>);
+    <kw class="kw">return new</kw> <span class="type">Person</span>(parts[<span class="num">0</span>], parts[<span class="num">1</span>], <span class="type">LocalDate</span>.parse(parts[<span class="num">2</span>]));
+}
+
+<span class="cmt">// Użycie</span>
+<span class="type">Polygon</span> sq = <span class="type">Polygon</span>.square(segment, style);
+<span class="type">Person</span> p = <span class="type">Person</span>.fromCsvLine(<span class="str">"Jan,Kowalski,1990-01-15"</span>);</code></pre>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

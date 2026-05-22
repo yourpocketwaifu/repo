@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Kolekcje — Ściąga</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #16161d;
+    --surface2: #1e1e28;
+    --border: #2a2a38;
+    --list: #c084fc;
+    --set: #38bdf8;
+    --map: #4ade80;
+    --stream: #fb923c;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --danger: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+
+  .page { max-width: 920px; margin: 0 auto; }
+
+  header {
+    border-bottom: 2px solid var(--list);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--list), var(--set), var(--map));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p { color: var(--muted); margin-top: 0.4rem; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { border-color: var(--list); color: var(--text); }
+  .tab.active-list { border-color: var(--list); color: var(--list); background: #1a0f2a; }
+  .tab.active-set { border-color: var(--set); color: var(--set); background: #0a1a2a; }
+  .tab.active-map { border-color: var(--map); color: var(--map); background: #0a1a0a; }
+  .tab.active-stream { border-color: var(--stream); color: var(--stream); background: #1a0f00; }
+  .tab.active-compare { border-color: #fbbf24; color: #fbbf24; background: #1a1500; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.3rem 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .card.list { border-left: 3px solid var(--list); }
+  .card.set { border-left: 3px solid var(--set); }
+  .card.map { border-left: 3px solid var(--map); }
+  .card.stream { border-left: 3px solid var(--stream); }
+  .card.yellow { border-left: 3px solid #fbbf24; }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .list .card-title { color: var(--list); }
+  .set .card-title { color: var(--set); }
+  .map .card-title { color: var(--map); }
+  .stream .card-title { color: var(--stream); }
+  .yellow .card-title { color: #fbbf24; }
+
+  pre {
+    background: #0a0a10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin: 0.7rem 0;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: #e2e8f0;
+  }
+
+  .kw { color: #c084fc; }
+  .type { color: #38bdf8; }
+  .str { color: #4ade80; }
+  .cmt { color: #475569; font-style: italic; }
+  .num { color: #fb923c; }
+  .met { color: #fbbf24; }
+
+  p { color: var(--muted); font-size: 0.92rem; margin-bottom: 0.6rem; }
+  strong { color: var(--text); }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .tip {
+    background: #0d1f0d;
+    border: 1px solid #2d5a2d;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 0.88rem;
+    color: var(--map);
+    margin: 0.7rem 0;
+  }
+  .tip::before { content: "✓ "; font-weight: 800; }
+
+  .warn {
+    background: #1f0d0d;
+    border: 1px solid #5a2d2d;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 0.88rem;
+    color: var(--danger);
+    margin: 0.7rem 0;
+  }
+  .warn::before { content: "⚠ "; font-weight: 800; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 0.8rem 0;
+  }
+
+  th {
+    background: var(--surface2);
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+  }
+
+  td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: #4ade80;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 1.2rem 0 0.5rem;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.1em 0.5em;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .badge-list { background: #2a1040; color: var(--list); }
+  .badge-set { background: #0a1a2a; color: var(--set); }
+  .badge-map { background: #0a1a0a; color: var(--map); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Java Kolekcje — Ściąga</h1>
+    <p>List · Set · Map · Stream API · Iterowanie · Sortowanie</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active-list" onclick="show('list', this, 'active-list')">📋 List</button>
+    <button class="tab" onclick="show('set', this, 'active-set')">🔵 Set</button>
+    <button class="tab" onclick="show('map', this, 'active-map')">🗺 Map</button>
+    <button class="tab" onclick="show('stream', this, 'active-stream')">⚡ Stream</button>
+    <button class="tab" onclick="show('compare', this, 'active-compare')">📊 Porównanie</button>
+  </div>
+
+  <!-- ═══════════════ LIST ═══════════════ -->
+  <div id="list" class="section active">
+
+    <div class="card list">
+      <div class="card-title">Tworzenie i podstawy</div>
+      <pre><code><span class="cmt">// Tworzenie — zawsze deklaruj jako interfejs List, twórz jako ArrayList</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; names = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+<span class="type">List</span>&lt;<span class="type">Cat</span>&gt; cats = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+
+<span class="cmt">// Tworzenie z gotowych elementów (niemutowalna!)</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; fixed = <span class="type">List</span>.of(<span class="str">"Mruczek"</span>, <span class="str">"Burek"</span>, <span class="str">"Łatka"</span>);
+
+<span class="cmt">// Kopia istniejącej listy (mutowalna)</span>
+<span class="type">List</span>&lt;<span class="type">Cat</span>&gt; copy = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;(cats);</code></pre>
+    </div>
+
+    <div class="card list">
+      <div class="card-title">Dodawanie i usuwanie</div>
+      <pre><code>cats.<span class="met">add</span>(mruczek);               <span class="cmt">// dodaj na końcu</span>
+cats.<span class="met">add</span>(<span class="num">0</span>, mruczek);            <span class="cmt">// dodaj na pozycji 0</span>
+cats.<span class="met">addAll</span>(otherList);          <span class="cmt">// dodaj całą inną listę</span>
+
+cats.<span class="met">remove</span>(mruczek);            <span class="cmt">// usuń obiekt (używa equals)</span>
+cats.<span class="met">remove</span>(<span class="num">0</span>);                  <span class="cmt">// usuń po indeksie</span>
+cats.<span class="met">clear</span>();                     <span class="cmt">// usuń wszystko</span></code></pre>
+    </div>
+
+    <div class="card list">
+      <div class="card-title">Odczyt i sprawdzanie</div>
+      <pre><code>cats.<span class="met">get</span>(<span class="num">0</span>);                      <span class="cmt">// pobierz po indeksie (od 0!)</span>
+cats.<span class="met">size</span>();                      <span class="cmt">// liczba elementów</span>
+cats.<span class="met">isEmpty</span>();                   <span class="cmt">// czy pusta</span>
+cats.<span class="met">contains</span>(mruczek);          <span class="cmt">// czy zawiera (używa equals)</span>
+cats.<span class="met">indexOf</span>(mruczek);           <span class="cmt">// indeks elementu (-1 jeśli brak)</span>
+
+<span class="cmt">// Pierwszy i ostatni element</span>
+cats.<span class="met">get</span>(<span class="num">0</span>);
+cats.<span class="met">get</span>(cats.<span class="met">size</span>() - <span class="num">1</span>);</code></pre>
+    </div>
+
+    <div class="card list">
+      <div class="card-title">Iterowanie — 4 sposoby</div>
+      <pre><code><span class="cmt">// 1. for-each — najczęściej używany</span>
+<span class="kw">for</span> (<span class="type">Cat</span> cat : cats) {
+    System.out.<span class="met">println</span>(cat.<span class="met">getName</span>());
+}
+
+<span class="cmt">// 2. forEach z lambdą — zwięzły</span>
+cats.<span class="met">forEach</span>(cat -> System.out.<span class="met">println</span>(cat.<span class="met">getName</span>()));
+cats.<span class="met">forEach</span>(System.out::<span class="met">println</span>); <span class="cmt">// jeszcze krótszy zapis</span>
+
+<span class="cmt">// 3. for z indeksem — gdy potrzebujesz numeru</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; cats.<span class="met">size</span>(); i++) {
+    System.out.<span class="met">println</span>(i + <span class="str">": "</span> + cats.<span class="met">get</span>(i));
+}
+
+<span class="cmt">// 4. iterator — gdy usuwasz w trakcie iterowania</span>
+<span class="type">Iterator</span>&lt;<span class="type">Cat</span>&gt; it = cats.<span class="met">iterator</span>();
+<span class="kw">while</span> (it.<span class="met">hasNext</span>()) {
+    <span class="type">Cat</span> cat = it.<span class="met">next</span>();
+    <span class="kw">if</span> (cat.<span class="met">getAge</span>() &lt; <span class="num">2</span>) it.<span class="met">remove</span>(); <span class="cmt">// bezpieczne usuwanie</span>
+}</code></pre>
+      <div class="warn">Nie usuwaj elementów w zwykłym for-each — dostaniesz ConcurrentModificationException. Używaj iteratora lub removeIf.</div>
+    </div>
+
+    <div class="card list">
+      <div class="card-title">Sortowanie</div>
+      <pre><code><span class="cmt">// Naturalny porządek (klasa musi implementować Comparable)</span>
+<span class="type">Collections</span>.<span class="met">sort</span>(cats);
+cats.<span class="met">sort</span>(<span class="type">Comparator</span>.<span class="met">naturalOrder</span>());
+
+<span class="cmt">// Po konkretnym polu</span>
+cats.<span class="met">sort</span>(<span class="type">Comparator</span>.<span class="met">comparing</span>(<span class="type">Cat</span>::<span class="met">getName</span>));
+cats.<span class="met">sort</span>(<span class="type">Comparator</span>.<span class="met">comparingInt</span>(<span class="type">Cat</span>::<span class="met">getAge</span>));
+
+<span class="cmt">// Odwrócony</span>
+cats.<span class="met">sort</span>(<span class="type">Comparator</span>.<span class="met">comparingInt</span>(<span class="type">Cat</span>::<span class="met">getAge</span>).<span class="met">reversed</span>());
+
+<span class="cmt">// Lambda jako comparator</span>
+cats.<span class="met">sort</span>((a, b) -> a.<span class="met">getAge</span>() - b.<span class="met">getAge</span>()); <span class="cmt">// rosnąco</span>
+cats.<span class="met">sort</span>((a, b) -> b.<span class="met">getAge</span>() - a.<span class="met">getAge</span>()); <span class="cmt">// malejąco</span>
+
+<span class="cmt">// Odwrócenie kolejności listy</span>
+<span class="type">Collections</span>.<span class="met">reverse</span>(cats);</code></pre>
+    </div>
+
+    <div class="card list">
+      <div class="card-title">Przydatne operacje</div>
+      <pre><code><span class="cmt">// Usuwanie po warunku — removeIf</span>
+cats.<span class="met">removeIf</span>(cat -> cat.<span class="met">getAge</span>() &lt; <span class="num">2</span>);
+
+<span class="cmt">// Podmiana wszystkich elementów — replaceAll</span>
+names.<span class="met">replaceAll</span>(s -> s.<span class="met">toUpperCase</span>());
+
+<span class="cmt">// Podlista (widok, nie kopia!)</span>
+<span class="type">List</span>&lt;<span class="type">Cat</span>&gt; first3 = cats.<span class="met">subList</span>(<span class="num">0</span>, <span class="num">3</span>);
+
+<span class="cmt">// Konwersja tablicy na listę</span>
+<span class="type">String</span>[] arr = {<span class="str">"a"</span>, <span class="str">"b"</span>};
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; list = <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;(<span class="type">Arrays</span>.<span class="met">asList</span>(arr));
+
+<span class="cmt">// Konwersja listy na tablicę</span>
+<span class="type">Cat</span>[] arr2 = cats.<span class="met">toArray</span>(<span class="kw">new</span> <span class="type">Cat</span>[<span class="num">0</span>]);</code></pre>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ SET ═══════════════ -->
+  <div id="set" class="section">
+
+    <div class="card set">
+      <div class="card-title">Tworzenie i podstawy</div>
+      <p><strong>Set</strong> — brak duplikatów, brak gwarantowanej kolejności. Używaj gdy elementy mają być unikalne.</p>
+      <pre><code><span class="cmt">// HashSet — najszybszy, bez kolejności</span>
+<span class="type">Set</span>&lt;<span class="type">String</span>&gt; names = <span class="kw">new</span> <span class="type">HashSet</span>&lt;&gt;();
+
+<span class="cmt">// LinkedHashSet — zachowuje kolejność dodawania</span>
+<span class="type">Set</span>&lt;<span class="type">String</span>&gt; ordered = <span class="kw">new</span> <span class="type">LinkedHashSet</span>&lt;&gt;();
+
+<span class="cmt">// TreeSet — posortowany naturalnie</span>
+<span class="type">Set</span>&lt;<span class="type">String</span>&gt; sorted = <span class="kw">new</span> <span class="type">TreeSet</span>&lt;&gt;();</code></pre>
+    </div>
+
+    <div class="card set">
+      <div class="card-title">Operacje</div>
+      <pre><code><span class="kw">boolean</span> added = names.<span class="met">add</span>(<span class="str">"Mruczek"</span>);  <span class="cmt">// true = dodano, false = już było</span>
+names.<span class="met">remove</span>(<span class="str">"Mruczek"</span>);               <span class="cmt">// usuń</span>
+names.<span class="met">contains</span>(<span class="str">"Mruczek"</span>);             <span class="cmt">// czy zawiera</span>
+names.<span class="met">size</span>();                           <span class="cmt">// rozmiar</span>
+names.<span class="met">isEmpty</span>();                        <span class="cmt">// czy pusty</span>
+names.<span class="met">clear</span>();                          <span class="cmt">// wyczyść</span>
+
+<span class="cmt">// UWAGA: Set NIE MA get(index) — iteruj przez for-each</span>
+<span class="kw">for</span> (<span class="type">String</span> name : names) {
+    System.out.<span class="met">println</span>(name);
+}</code></pre>
+      <div class="tip">add() zwraca boolean — użyj tego do sprawdzenia czy dodanie się powiodło, jak w zadaniu adopt().</div>
+    </div>
+
+    <div class="card set">
+      <div class="card-title">Operacje na zbiorach</div>
+      <pre><code><span class="type">Set</span>&lt;<span class="type">String</span>&gt; a = <span class="kw">new</span> <span class="type">HashSet</span>&lt;&gt;(<span class="type">Set</span>.of(<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>));
+<span class="type">Set</span>&lt;<span class="type">String</span>&gt; b = <span class="kw">new</span> <span class="type">HashSet</span>&lt;&gt;(<span class="type">Set</span>.of(<span class="str">"b"</span>, <span class="str">"c"</span>, <span class="str">"d"</span>));
+
+<span class="cmt">// Suma (union) — wszystko z a i b</span>
+<span class="type">Set</span>&lt;<span class="type">String</span>&gt; union = <span class="kw">new</span> <span class="type">HashSet</span>&lt;&gt;(a);
+union.<span class="met">addAll</span>(b); <span class="cmt">// {a, b, c, d}</span>
+
+<span class="cmt">// Część wspólna (intersection)</span>
+<span class="type">Set</span>&lt;<span class="type">String</span>&gt; inter = <span class="kw">new</span> <span class="type">HashSet</span>&lt;&gt;(a);
+inter.<span class="met">retainAll</span>(b); <span class="cmt">// {b, c}</span>
+
+<span class="cmt">// Różnica</span>
+<span class="type">Set</span>&lt;<span class="type">String</span>&gt; diff = <span class="kw">new</span> <span class="type">HashSet</span>&lt;&gt;(a);
+diff.<span class="met">removeAll</span>(b); <span class="cmt">// {a}</span></code></pre>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ MAP ═══════════════ -->
+  <div id="map" class="section">
+
+    <div class="card map">
+      <div class="card-title">Tworzenie i podstawy</div>
+      <p><strong>Map</strong> — pary klucz → wartość. Klucz musi być unikalny.</p>
+      <pre><code><span class="cmt">// HashMap — najszybszy, bez kolejności</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Cat</span>&gt; catMap = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+<span class="cmt">// LinkedHashMap — zachowuje kolejność dodawania</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Cat</span>&gt; ordered = <span class="kw">new</span> <span class="type">LinkedHashMap</span>&lt;&gt;();
+
+<span class="cmt">// TreeMap — posortowany po kluczach</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Cat</span>&gt; sorted = <span class="kw">new</span> <span class="type">TreeMap</span>&lt;&gt;();</code></pre>
+    </div>
+
+    <div class="card map">
+      <div class="card-title">Dodawanie i odczyt</div>
+      <pre><code>catMap.<span class="met">put</span>(<span class="str">"Mruczek"</span>, mruczek);       <span class="cmt">// dodaj / nadpisz</span>
+catMap.<span class="met">get</span>(<span class="str">"Mruczek"</span>);               <span class="cmt">// pobierz (null jeśli brak klucza)</span>
+catMap.<span class="met">getOrDefault</span>(<span class="str">"Brak"</span>, null);  <span class="cmt">// pobierz lub domyślna wartość</span>
+
+catMap.<span class="met">containsKey</span>(<span class="str">"Mruczek"</span>);      <span class="cmt">// czy klucz istnieje</span>
+catMap.<span class="met">containsValue</span>(mruczek);      <span class="cmt">// czy wartość istnieje</span>
+catMap.<span class="met">remove</span>(<span class="str">"Mruczek"</span>);           <span class="cmt">// usuń po kluczu</span>
+catMap.<span class="met">size</span>();                       <span class="cmt">// liczba par</span>
+catMap.<span class="met">isEmpty</span>();                    <span class="cmt">// czy pusta</span></code></pre>
+    </div>
+
+    <div class="card map">
+      <div class="card-title">Iterowanie po mapie — 3 sposoby</div>
+      <pre><code><span class="cmt">// 1. Po parach klucz-wartość (najczęstszy)</span>
+<span class="kw">for</span> (<span class="type">Map.Entry</span>&lt;<span class="type">String</span>, <span class="type">Cat</span>&gt; entry : catMap.<span class="met">entrySet</span>()) {
+    System.out.<span class="met">println</span>(entry.<span class="met">getKey</span>() + <span class="str">" -> "</span> + entry.<span class="met">getValue</span>());
+}
+
+<span class="cmt">// 2. Tylko po kluczach</span>
+<span class="kw">for</span> (<span class="type">String</span> key : catMap.<span class="met">keySet</span>()) {
+    System.out.<span class="met">println</span>(key);
+}
+
+<span class="cmt">// 3. Tylko po wartościach</span>
+<span class="kw">for</span> (<span class="type">Cat</span> cat : catMap.<span class="met">values</span>()) {
+    System.out.<span class="met">println</span>(cat.<span class="met">getName</span>());
+}
+
+<span class="cmt">// 4. forEach z lambdą</span>
+catMap.<span class="met">forEach</span>((key, value) ->
+    System.out.<span class="met">println</span>(key + <span class="str">" -> "</span> + value));
+</code></pre>
+    </div>
+
+    <div class="card map">
+      <div class="card-title">Zaawansowane operacje</div>
+      <pre><code><span class="cmt">// putIfAbsent — dodaj tylko jeśli klucza nie ma</span>
+catMap.<span class="met">putIfAbsent</span>(<span class="str">"Mruczek"</span>, mruczek);
+
+<span class="cmt">// computeIfAbsent — stwórz wartość jeśli brak klucza</span>
+<span class="cmt">// Przydatne do Map z listami (np. grupowanie)</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">Cat</span>&gt;&gt; byType = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+byType.<span class="met">computeIfAbsent</span>(<span class="str">"indoor"</span>, k -> <span class="kw">new</span> <span class="type">ArrayList</span>&lt;&gt;()).<span class="met">add</span>(mruczek);
+<span class="cmt">// jeśli klucz "indoor" nie istnieje → tworzy nową listę, dodaje kota</span>
+<span class="cmt">// jeśli istnieje → po prostu dodaje do istniejącej listy</span>
+
+<span class="cmt">// merge — zliczanie wystąpień</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; counts = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+counts.<span class="met">merge</span>(<span class="str">"indoor"</span>, <span class="num">1</span>, Integer::<span class="met">sum</span>);
+<span class="cmt">// jeśli klucz nie istnieje → ustawia 1</span>
+<span class="cmt">// jeśli istnieje → dodaje 1 do obecnej wartości</span></code></pre>
+    </div>
+
+    <div class="card map">
+      <div class="card-title">Typowy wzorzec z kolokwium — parseFile</div>
+      <pre><code><span class="cmt">// Wczytaj CSV do mapy: klucz = nazwa miasta, wartość = obiekt City</span>
+<span class="kw">public static</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">City</span>&gt; parseFile(<span class="type">String</span> path) <span class="kw">throws</span> <span class="type">IOException</span> {
+    <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">City</span>&gt; result = <span class="kw">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="kw">try</span> (<span class="type">BufferedReader</span> br = <span class="type">Files</span>.<span class="met">newBufferedReader</span>(<span class="type">Path</span>.<span class="met">of</span>(path))) {
+        br.<span class="met">readLine</span>(); <span class="cmt">// pomiń nagłówek</span>
+        <span class="type">String</span> line;
+        <span class="kw">while</span> ((line = br.<span class="met">readLine</span>()) != <span class="kw">null</span>) {
+            <span class="type">City</span> city = <span class="type">City</span>.<span class="met">parseLine</span>(line);
+            result.<span class="met">put</span>(city.<span class="met">getName</span>(), city); <span class="cmt">// klucz = nazwa</span>
+        }
+    }
+    <span class="kw">return</span> result;
+}</code></pre>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ STREAM ═══════════════ -->
+  <div id="stream" class="section">
+
+    <div class="card stream">
+      <div class="card-title">Co to jest Stream?</div>
+      <p>Stream to potok operacji na kolekcji — zamiast pisać pętle, łączysz operacje w łańcuch. <strong>Nie modyfikuje oryginalnej listy.</strong></p>
+      <pre><code><span class="cmt">// Struktura: źródło → operacje pośrednie → operacja końcowa</span>
+cats.<span class="met">stream</span>()              <span class="cmt">// 1. źródło</span>
+    .<span class="met">filter</span>(...)           <span class="cmt">// 2. operacje pośrednie (można łączyć)</span>
+    .<span class="met">sorted</span>(...)           <span class="cmt">// 2.</span>
+    .<span class="met">collect</span>(...);         <span class="cmt">// 3. operacja końcowa (uruchamia wszystko)</span></code></pre>
+    </div>
+
+    <div class="card stream">
+      <div class="card-title">Operacje pośrednie — filtrowanie i transformacja</div>
+      <pre><code><span class="cmt">// filter — zostaw tylko pasujące</span>
+cats.<span class="met">stream</span>()
+    .<span class="met">filter</span>(c -> c.<span class="met">getAge</span>() > <span class="num">5</span>)
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+
+<span class="cmt">// map — przekształć każdy element</span>
+cats.<span class="met">stream</span>()
+    .<span class="met">map</span>(<span class="type">Cat</span>::<span class="met">getName</span>)       <span class="cmt">// List&lt;Cat&gt; → List&lt;String&gt;</span>
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+
+<span class="cmt">// sorted — sortowanie</span>
+cats.<span class="met">stream</span>()
+    .<span class="met">sorted</span>(<span class="type">Comparator</span>.<span class="met">comparingInt</span>(<span class="type">Cat</span>::<span class="met">getAge</span>))
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+
+<span class="cmt">// limit — pierwsze N elementów</span>
+cats.<span class="met">stream</span>()
+    .<span class="met">limit</span>(<span class="num">3</span>)
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+
+<span class="cmt">// distinct — bez duplikatów</span>
+names.<span class="met">stream</span>()
+    .<span class="met">distinct</span>()
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());</code></pre>
+    </div>
+
+    <div class="card stream">
+      <div class="card-title">Operacje końcowe — wyniki</div>
+      <pre><code><span class="cmt">// collect — zbierz do kolekcji</span>
+<span class="type">List</span>&lt;<span class="type">Cat</span>&gt; list = cats.<span class="met">stream</span>().<span class="met">filter</span>(...).<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+<span class="type">Set</span>&lt;<span class="type">Cat</span>&gt;  set  = cats.<span class="met">stream</span>().<span class="met">filter</span>(...).<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toSet</span>());
+
+<span class="cmt">// count — zlicz</span>
+<span class="kw">long</span> count = cats.<span class="met">stream</span>().<span class="met">filter</span>(c -> c <span class="kw">instanceof</span> <span class="type">IndoorCat</span>).<span class="met">count</span>();
+
+<span class="cmt">// min / max — zwracają Optional!</span>
+<span class="type">Optional</span>&lt;<span class="type">Cat</span>&gt; oldest = cats.<span class="met">stream</span>()
+    .<span class="met">max</span>(<span class="type">Comparator</span>.<span class="met">comparingInt</span>(<span class="type">Cat</span>::<span class="met">getAge</span>));
+oldest.<span class="met">orElse</span>(<span class="kw">null</span>);           <span class="cmt">// wyciągnij wartość lub null</span>
+oldest.<span class="met">isPresent</span>();            <span class="cmt">// czy coś znaleziono</span>
+
+<span class="cmt">// average / sum — dla liczb</span>
+<span class="kw">double</span> avg = cats.<span class="met">stream</span>()
+    .<span class="met">mapToInt</span>(<span class="type">Cat</span>::<span class="met">getAge</span>)     <span class="cmt">// Stream&lt;Cat&gt; → IntStream</span>
+    .<span class="met">average</span>()
+    .<span class="met">orElse</span>(<span class="num">0.0</span>);
+
+<span class="kw">int</span> sum = cats.<span class="met">stream</span>()
+    .<span class="met">mapToInt</span>(<span class="type">Cat</span>::<span class="met">getAge</span>)
+    .<span class="met">sum</span>();
+
+<span class="cmt">// anyMatch / allMatch / noneMatch</span>
+<span class="kw">boolean</span> hasOld  = cats.<span class="met">stream</span>().<span class="met">anyMatch</span>(c -> c.<span class="met">getAge</span>() > <span class="num">10</span>);
+<span class="kw">boolean</span> allOld  = cats.<span class="met">stream</span>().<span class="met">allMatch</span>(c -> c.<span class="met">getAge</span>() > <span class="num">10</span>);
+<span class="kw">boolean</span> noneOld = cats.<span class="met">stream</span>().<span class="met">noneMatch</span>(c -> c.<span class="met">getAge</span>() > <span class="num">10</span>);
+
+<span class="cmt">// forEach — wykonaj dla każdego (nie zwraca wartości)</span>
+cats.<span class="met">stream</span>().<span class="met">forEach</span>(System.out::<span class="met">println</span>);</code></pre>
+    </div>
+
+    <div class="card stream">
+      <div class="card-title">Typowe wzorce z kolokwium</div>
+      <pre><code><span class="cmt">// Filtruj + zbierz</span>
+<span class="type">List</span>&lt;<span class="type">Cat</span>&gt; young = cats.<span class="met">stream</span>()
+    .<span class="met">filter</span>(c -> c.<span class="met">getAge</span>() &lt; <span class="num">3</span>)
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+
+<span class="cmt">// Posortuj + ogranicz + zbierz (top N)</span>
+<span class="type">List</span>&lt;<span class="type">Cat</span>&gt; top3oldest = cats.<span class="met">stream</span>()
+    .<span class="met">sorted</span>(<span class="type">Comparator</span>.<span class="met">comparingInt</span>(<span class="type">Cat</span>::<span class="met">getAge</span>).<span class="met">reversed</span>())
+    .<span class="met">limit</span>(<span class="num">3</span>)
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+
+<span class="cmt">// Pobierz listę imion posortowaną alfabetycznie</span>
+<span class="type">List</span>&lt;<span class="type">String</span>&gt; names = cats.<span class="met">stream</span>()
+    .<span class="met">map</span>(<span class="type">Cat</span>::<span class="met">getName</span>)
+    .<span class="met">sorted</span>()
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+
+<span class="cmt">// Grupuj po typie → Map&lt;String, List&lt;Cat&gt;&gt;</span>
+<span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">Cat</span>&gt;&gt; byType = cats.<span class="met">stream</span>()
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">groupingBy</span>(
+        c -> c <span class="kw">instanceof</span> <span class="type">IndoorCat</span> ? <span class="str">"indoor"</span> : <span class="str">"outdoor"</span>
+    ));
+
+<span class="cmt">// Zlicz indoor/outdoor</span>
+<span class="kw">long</span> indoorCount = cats.<span class="met">stream</span>()
+    .<span class="met">filter</span>(c -> c <span class="kw">instanceof</span> <span class="type">IndoorCat</span>)
+    .<span class="met">count</span>();</code></pre>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ PORÓWNANIE ═══════════════ -->
+  <div id="compare" class="section">
+
+    <div class="card yellow">
+      <div class="card-title">Kiedy używać czego?</div>
+      <table>
+        <tr>
+          <th>Kolekcja</th>
+          <th>Implementacja</th>
+          <th>Cechy</th>
+          <th>Użyj gdy</th>
+        </tr>
+        <tr>
+          <td>List&lt;T&gt;</td>
+          <td>ArrayList</td>
+          <td>kolejność, duplikaty OK, get(i)</td>
+          <td>lista kotów, wyniki CSV, kolejność ma znaczenie</td>
+        </tr>
+        <tr>
+          <td>Set&lt;T&gt;</td>
+          <td>HashSet</td>
+          <td>brak duplikatów, brak kolejności, brak get(i)</td>
+          <td>unikalne typy zasobów, zbiór dzieci</td>
+        </tr>
+        <tr>
+          <td>Map&lt;K,V&gt;</td>
+          <td>HashMap</td>
+          <td>klucz→wartość, klucz unikalny</td>
+          <td>słownik miast, grupowanie, szybkie wyszukiwanie</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card yellow">
+      <div class="card-title">Pętla for-each vs Stream — kiedy co?</div>
+      <div class="grid2">
+        <div>
+          <h3 style="color:var(--list)">For-each — użyj gdy:</h3>
+          <pre><code><span class="cmt">// prosta iteracja bez filtrowania</span>
+<span class="kw">for</span> (<span class="type">Cat</span> cat : cats) {
+    pw.<span class="met">println</span>(cat.<span class="met">description</span>());
+}
+
+<span class="cmt">// modyfikujesz listę w trakcie (iterator)</span>
+<span class="type">Iterator</span>&lt;<span class="type">Cat</span>&gt; it = cats.<span class="met">iterator</span>();
+<span class="kw">while</span> (it.<span class="met">hasNext</span>()) {
+    <span class="kw">if</span> (it.<span class="met">next</span>().<span class="met">getAge</span>() &lt; <span class="num">1</span>)
+        it.<span class="met">remove</span>();
+}</code></pre>
+        </div>
+        <div>
+          <h3 style="color:var(--stream)">Stream — użyj gdy:</h3>
+          <pre><code><span class="cmt">// filtrujesz + zbierasz wynik</span>
+cats.<span class="met">stream</span>()
+    .<span class="met">filter</span>(c -> c.<span class="met">getAge</span>() > <span class="num">5</span>)
+    .<span class="met">collect</span>(<span class="type">Collectors</span>.<span class="met">toList</span>());
+
+<span class="cmt">// liczysz / szukasz min/max</span>
+cats.<span class="met">stream</span>()
+    .<span class="met">mapToInt</span>(<span class="type">Cat</span>::<span class="met">getAge</span>)
+    .<span class="met">average</span>()
+    .<span class="met">orElse</span>(<span class="num">0</span>);</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card yellow">
+      <div class="card-title">Najczęstsze błędy</div>
+      <pre><code><span class="cmt">// ❌ Set nie ma get() — to nie zadziała</span>
+set.<span class="met">get</span>(<span class="num">0</span>); <span class="cmt">// błąd kompilacji!</span>
+
+<span class="cmt">// ❌ Usuwanie w for-each — ConcurrentModificationException</span>
+<span class="kw">for</span> (<span class="type">Cat</span> cat : cats) {
+    cats.<span class="met">remove</span>(cat); <span class="cmt">// błąd w trakcie działania!</span>
+}
+<span class="cmt">// ✅ Zamiast tego:</span>
+cats.<span class="met">removeIf</span>(cat -> cat.<span class="met">getAge</span>() &lt; <span class="num">2</span>);
+
+<span class="cmt">// ❌ Map.get() może zwrócić null</span>
+<span class="type">Cat</span> cat = catMap.<span class="met">get</span>(<span class="str">"Nieistniejący"</span>); <span class="cmt">// null!</span>
+cat.<span class="met">getName</span>(); <span class="cmt">// NullPointerException!</span>
+<span class="cmt">// ✅ Zamiast tego:</span>
+<span class="kw">if</span> (catMap.<span class="met">containsKey</span>(<span class="str">"Mruczek"</span>)) { ... }
+
+<span class="cmt">// ❌ Stream.min/max zwraca Optional, nie obiekt</span>
+<span class="type">Cat</span> oldest = cats.<span class="met">stream</span>().<span class="met">max</span>(...); <span class="cmt">// błąd kompilacji!</span>
+<span class="cmt">// ✅ Zamiast tego:</span>
+<span class="type">Cat</span> oldest = cats.<span class="met">stream</span>().<span class="met">max</span>(...).<span class="met">orElse</span>(<span class="kw">null</span>);</code></pre>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function show(id, btn, activeClass) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => {
+      t.className = 'tab';
+    });
+    document.getElementById(id).classList.add('active');
+    btn.classList.add(activeClass);
+  }
+</script>
+</body>
+</html>

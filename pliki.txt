@@ -1,0 +1,211 @@
+// ════════════════════════════════════════════════════════
+//  JAVA — PLIKI: CZYTANIE I ZAPIS  (ściąga na kolokwium)
+// ════════════════════════════════════════════════════════
+
+// ┌─────────────────────────────────────────────────────┐
+// │  1. CZYTANIE PLIKU TEKSTOWEGO (np. CSV)             │
+// └─────────────────────────────────────────────────────┘
+
+// Potrzebne importy:
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+// SPOSÓB 1 — Files.newBufferedReader (zalecany)
+try (BufferedReader br = Files.newBufferedReader(Path.of("plik.csv"))) {
+    String line;
+    while ((line = br.readLine()) != null) {
+        System.out.println(line);
+    }
+} catch (IOException e) {
+    System.err.println("Błąd odczytu: " + e.getMessage());
+}
+
+// SPOSÓB 2 — FileReader (prostszy zapis, ten sam efekt)
+try (BufferedReader br = new BufferedReader(new FileReader("plik.csv"))) {
+    String line;
+    while ((line = br.readLine()) != null) {
+        System.out.println(line);
+    }
+} catch (IOException e) {
+    System.err.println("Błąd odczytu: " + e.getMessage());
+}
+
+// ┌─────────────────────────────────────────────────────┐
+// │  2. CZYTANIE CSV → LISTA OBIEKTÓW                   │
+// └─────────────────────────────────────────────────────┘
+
+// Plik cats.csv:
+// name,age,type
+// Mruczek,3,indoor
+// Burek,7,outdoor
+
+public static List<Cat> fromCsv(String path) throws IOException {
+    List<Cat> result = new ArrayList<>();
+
+    try (BufferedReader br = Files.newBufferedReader(Path.of(path))) {
+        br.readLine(); // pomiń nagłówek (pierwsza linia)
+
+        String line;
+        while ((line = br.readLine()) != null) {
+
+            if (line.isBlank()) continue; // pomiń puste linie
+
+            String[] columns = line.split(",");  // podziel po przecinku
+            // columns[0] = "Mruczek", columns[1] = "3", columns[2] = "indoor"
+
+            String name = columns[0].trim();           // trim() usuwa białe znaki
+            int age = Integer.parseInt(columns[1]);    // String → int
+            // Boolean.parseBoolean("true") → true    // String → boolean
+
+            result.add(new Cat(age, name));
+        }
+    }
+    return result;
+}
+
+// TYPOWE PARSOWANIE TYPÓW:
+String s  = columns[0].trim();               // zostaje String
+int i     = Integer.parseInt(columns[1]);    // String → int
+double d  = Double.parseDouble(columns[2]);  // String → double
+boolean b = Boolean.parseBoolean(columns[3]);// String → boolean
+// LocalDate — format "2026-05-21":
+LocalDate date = LocalDate.parse(columns[4]);
+// LocalDate — format amerykański "5/21/26":
+LocalDate date2 = LocalDate.parse(columns[4],
+    DateTimeFormatter.ofPattern("M/d/yy"));
+
+// ┌─────────────────────────────────────────────────────┐
+// │  3. ZAPIS DO PLIKU TEKSTOWEGO                       │
+// └─────────────────────────────────────────────────────┘
+
+import java.io.PrintWriter;
+
+// PrintWriter — najprostszy zapis, działa jak System.out
+try (PrintWriter pw = new PrintWriter(
+        Files.newBufferedWriter(Path.of("raport.txt")))) {
+
+    pw.println("Linia tekstu");           // zapisuje z nową linią
+    pw.print("Bez nowej linii");          // zapisuje bez nowej linii
+    pw.printf("Kot: %s, wiek: %d%n", name, age); // formatowany zapis
+
+} catch (IOException e) {
+    System.err.println("Błąd zapisu: " + e.getMessage());
+}
+
+// ┌─────────────────────────────────────────────────────┐
+// │  4. ZAPIS LISTY OBIEKTÓW DO PLIKU                   │
+// └─────────────────────────────────────────────────────┘
+
+public void saveReport(String path) {
+    try (PrintWriter pw = new PrintWriter(
+            Files.newBufferedWriter(Path.of(path)))) {
+
+        pw.println("Liczba kotów: " + cats.size());
+        pw.println("---");
+
+        for (Cat cat : cats) {
+            pw.println(cat.getName() + "," + cat.getAge());
+            // albo:
+            pw.println(cat.toString()); // jeśli toString() jest zdefiniowane
+        }
+
+    } catch (IOException e) {
+        System.err.println("Błąd zapisu: " + e.getMessage());
+    }
+}
+
+// ┌─────────────────────────────────────────────────────┐
+// │  5. SERIALIZACJA — zapis/odczyt obiektów binarnie   │
+// └─────────────────────────────────────────────────────┘
+// Używane gdy chcesz zapisać gotowe obiekty Java (nie tekst)
+// Klasa MUSI implementować Serializable
+
+import java.io.*;
+
+// ZAPIS
+try (ObjectOutputStream oos = new ObjectOutputStream(
+        new FileOutputStream("koty.dat"))) {
+    oos.writeObject(cats); // zapisuje całą listę
+} catch (IOException e) { ... }
+
+// ODCZYT
+try (ObjectInputStream ois = new ObjectInputStream(
+        new FileInputStream("koty.dat"))) {
+    List<Cat> cats = (List<Cat>) ois.readObject();
+} catch (IOException | ClassNotFoundException e) { ... }
+
+// ┌─────────────────────────────────────────────────────┐
+// │  6. SPRAWDZANIE CZY PLIK ISTNIEJE                   │
+// └─────────────────────────────────────────────────────┘
+
+Path path = Path.of("plik.csv");
+
+if (Files.exists(path)) { ... }           // czy istnieje
+if (Files.isReadable(path)) { ... }       // czy można czytać
+if (!Files.exists(path)) {
+    throw new FileNotFoundException(path.toString());
+}
+
+// ┌─────────────────────────────────────────────────────┐
+// │  7. TWORZENIE KATALOGU                              │
+// └─────────────────────────────────────────────────────┘
+
+Files.createDirectories(Path.of("katalog/podkatalog"));
+// createDirectories tworzy wszystkie brakujące katalogi po drodze
+// createDirectory tworzy tylko jeden (rzuca błąd jeśli rodzic nie istnieje)
+
+// ┌─────────────────────────────────────────────────────┐
+// │  8. LISTA PLIKÓW W KATALOGU                         │
+// └─────────────────────────────────────────────────────┘
+
+// Przejście przez wszystkie pliki w katalogu:
+try (var stream = Files.list(Path.of("data"))) {
+    stream.forEach(p -> System.out.println(p.getFileName()));
+}
+
+// Tylko pliki .csv:
+try (var stream = Files.list(Path.of("data"))) {
+    stream
+        .filter(p -> p.toString().endsWith(".csv"))
+        .forEach(p -> System.out.println(p));
+}
+
+// ┌─────────────────────────────────────────────────────┐
+// │  9. WZORZEC — metoda przyjmująca funkcję fromCsv    │
+// └─────────────────────────────────────────────────────┘
+// Z kolokwium 2023 — addProducts(fromCsv, path)
+// Obiekt funkcyjny to np. FoodProduct::fromCsv
+
+import java.util.function.Function;
+
+// Function<Path, Product> — przyjmuje Path, zwraca Product
+public static void addProducts(Function<Path, Product> fromCsv, Path dir) {
+    try (var stream = Files.list(dir)) {
+        stream.forEach(path -> products.add(fromCsv.apply(path)));
+    } catch (IOException e) { ... }
+}
+
+// Wywołanie:
+addProducts(NonFoodProduct::fromCsv, Path.of("data/nonfood"));
+addProducts(FoodProduct::fromCsv,    Path.of("data/food"));
+
+// ════════════════════════════════════════════════════════
+//  ŚCIĄGA SZYBKA
+// ════════════════════════════════════════════════════════
+//
+//  CZYTANIE:   BufferedReader + readLine() w pętli while
+//  ZAPIS:      PrintWriter + println()
+//  SEPARATOR:  line.split(",") lub line.split(";") lub line.split("\t")
+//  TRIM:       columns[i].trim() — zawsze używaj, usuwa spacje
+//  PARSOWANIE: Integer.parseInt / Double.parseDouble / Boolean.parseBoolean
+//  POMIŃ NAGŁ: br.readLine() przed pętlą
+//  POMIŃ PUSTE: if (line.isBlank()) continue;
+//  ZAMKNIJ:    zawsze try-with-resources (automatyczne zamknięcie)
+//  WYJĄTEK:    IOException — złap lub dodaj throws do sygnatury metody
+//
+// ════════════════════════════════════════════════════════

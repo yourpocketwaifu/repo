@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kolokwium próbne — Koty 🐱</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #fdf0f8;
+    --surface: #fff5f8;
+    --surface2: #ffe6ee;
+    --border: #d583bb;
+    --accent: #e05fb7;
+    --accent2: #6d6875;
+    --accent3: #58b8bc;
+    --text: #312323;
+    --muted: #7a6060;
+    --code-bg: #2d2020;
+    --code-text: #d072a7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.7;
+    padding: 2rem 1rem;
+  }
+
+  .page { max-width: 860px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #da7aa0, #6d6875);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    margin-bottom: 2.5rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: "🐱🐾🐱🐾🐱";
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2rem;
+    opacity: 0.4;
+    letter-spacing: 0.3em;
+  }
+
+  header h1 { font-size: 2rem; font-weight: 800; }
+  header p { opacity: 0.9; margin-top: 0.4rem; font-size: 0.95rem; }
+
+  .rules {
+    background: #fff0e6;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .rules strong { color: var(--accent); }
+
+  .step {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .step-num {
+    background: var(--accent);
+    color: white;
+    font-weight: 800;
+    font-size: 0.9rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-num.green { background: var(--accent3); }
+  .step-num.purple { background: var(--accent2); }
+
+  .step h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .points {
+    margin-left: auto;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  p { color: var(--muted); margin-bottom: 0.7rem; font-size: 0.93rem; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text); }
+
+  pre {
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin: 0.8rem 0;
+    font-size: 0.82rem;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.7;
+    color: var(--code-text);
+  }
+
+  .kw { color: #f4a261; }
+  .type { color: #a8dadc; }
+  .str { color: #95d5b2; }
+  .cmt { color: #7a6060; font-style: italic; }
+  .num { color: #ffd166; }
+
+  .hint {
+    background: #e8f4ea;
+    border-left: 4px solid var(--accent3);
+    border-radius: 0 8px 8px 0;
+    padding: 0.7rem 1rem;
+    font-size: 0.88rem;
+    color: #3d6349;
+    margin: 0.8rem 0;
+  }
+
+  .hint::before { content: "💡 "; }
+
+  .warn {
+    background: #fdecea;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 0.7rem 1rem;
+    font-size: 0.88rem;
+    color: #7a2c2c;
+    margin: 0.8rem 0;
+  }
+
+  .warn::before { content: "⚠️ "; }
+
+  .csv-box {
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: #95d5b2;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+  }
+
+  .score-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .score-table th {
+    background: var(--accent);
+    color: white;
+    padding: 0.6rem 1rem;
+    text-align: left;
+    font-weight: 700;
+  }
+
+  .score-table td {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .score-table td:last-child {
+    font-weight: 700;
+    color: var(--accent);
+    text-align: right;
+  }
+
+  .total {
+    background: var(--surface2);
+    font-weight: 800;
+    color: var(--text) !important;
+  }
+
+  .divider {
+    border: none;
+    border-top: 2px dashed var(--border);
+    margin: 2rem 0;
+  }
+
+  ul { padding-left: 1.5rem; color: var(--muted); font-size: 0.93rem; }
+  ul li { margin-bottom: 0.3rem; }
+
+  .emoji-divider {
+    text-align: center;
+    font-size: 1.4rem;
+    margin: 1.5rem 0;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Programowanie obiektowe — Kolokwium próbne</h1>
+    <p>Temat: Schronisko dla kotów 🐾 · Czas: 90 minut · Łącznie: 50 punktów</p>
+  </header>
+
+  <div class="rules">
+    <strong>Zasady:</strong> Można korzystać z internetu i własnych notatek. Zabroniona jest komunikacja z innymi osobami. Po napisaniu spakuj projekt do <strong>.zip</strong> (bez katalogu <code>target</code> i <code>.idea</code>). Kroki to propozycja kolejności — możesz rozwiązywać w innej.
+  </div>
+
+  <p style="color:var(--muted); margin-bottom:1.5rem; font-size:0.93rem;">
+    Tworzysz system zarządzania schroniskiem dla kotów. Schronisko przechowuje dane o kotach w plikach CSV i umożliwia ich przetwarzanie.
+  </p>
+
+  <!-- KROK 1 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <h2>Klasa abstrakcyjna Cat i podklasy</h2>
+      <span class="points">5 pkt</span>
+    </div>
+    <p>Napisz <strong>klasę abstrakcyjną</strong> <code>Cat</code> posiadającą:</p>
+    <ul>
+      <li>prywatne, ostateczne pole <code>String name</code> — imię kota</li>
+      <li>prywatne pole <code>int age</code> — wiek w latach</li>
+      <li>publiczny konstruktor ustawiający oba pola</li>
+      <li>publiczne akcesory do obu pól</li>
+      <li>publiczną, abstrakcyjną metodę <code>String describe()</code></li>
+    </ul>
+    <p>Napisz dwie klasy dziedziczące po <code>Cat</code>:</p>
+    <ul>
+      <li><strong>IndoorCat</strong> — kot domowy, posiadający prywatne pole <code>String favoriteSpot</code> (ulubione miejsce, np. "parapet"). Konstruktor przyjmuje imię, wiek i ulubione miejsce.</li>
+      <li><strong>OutdoorCat</strong> — kot wolnobiegający, posiadający prywatne pole <code>boolean chipped</code> (czy jest zaczipowany). Konstruktor przyjmuje imię, wiek i wartość logiczną.</li>
+    </ul>
+    <p>W obu podklasach zaimplementuj metodę <code>describe()</code> zwracającą sensowny opis kota.</p>
+
+    <div class="hint">Pamiętaj o <code>super(name, age)</code> jako pierwszej linii konstruktora podklasy.</div>
+  </div>
+
+  <!-- KROK 2 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <h2>Wczytywanie pliku CSV — metoda wytwórcza</h2>
+      <span class="points">10 pkt</span>
+    </div>
+    <p>Dane o kotach przechowywane są w pliku <code>cats.csv</code> o następującej strukturze:</p>
+    <div class="csv-box">name,age,type,extra
+Mruczek,3,indoor,parapet
+Łatka,5,outdoor,true
+Zefir,2,indoor,kosz
+Burek,7,outdoor,false
+Ciastek,1,indoor,poduszka</div>
+
+    <p>Kolumna <code>type</code> przyjmuje wartości <code>indoor</code> lub <code>outdoor</code>. Kolumna <code>extra</code> zawiera odpowiednio ulubione miejsce lub informację o czipie.</p>
+
+    <p>W klasie <code>Cat</code> napisz:</p>
+    <ul>
+      <li><strong>prywatną, statyczną</strong> metodę <code>Cat fromCsvLine(String line)</code> — tworzy obiekt <code>IndoorCat</code> lub <code>OutdoorCat</code> na podstawie jednej linii pliku</li>
+      <li><strong>publiczną, statyczną</strong> metodę <code>List&lt;Cat&gt; fromCsv(String path)</code> — wczytuje plik i zwraca listę kotów (pomija pierwszą linię nagłówka)</li>
+    </ul>
+
+    <div class="hint">Użyj <code>line.split(",")</code> oraz <code>Files.newBufferedReader(Path.of(path))</code>.</div>
+    <div class="warn">Pamiętaj o obsłudze <code>IOException</code> — złap wyjątek lub zadeklaruj <code>throws</code>.</div>
+  </div>
+
+  <!-- KROK 3 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num green">3</div>
+      <h2>Własny wyjątek — TooYoungForAdoptionException</h2>
+      <span class="points">5 pkt</span>
+    </div>
+    <p>Napisz klasę wyjątku <strong><code>TooYoungForAdoptionException</code></strong> tak, aby kompilacja bez jego przechwycenia była niemożliwa (checked exception).</p>
+    <p>Wywołanie <code>getMessage()</code> powinno zwrócić napis zawierający imię kota i jego wiek, np.:</p>
+    <div class="csv-box">"Ciastek (1 lat) jest za młody do adopcji. Minimalne wymaganie: 2 lata."</div>
+
+    <p>W klasie <code>Cat</code> napisz publiczną metodę <code>void checkAdoptionAge(int minAge)</code>, która rzuca ten wyjątek jeżeli wiek kota jest mniejszy niż <code>minAge</code>.</p>
+
+    <div class="hint">Klasa wyjątku powinna dziedziczyć po <code>Exception</code> (nie <code>RuntimeException</code>), aby była checked.</div>
+  </div>
+
+  <!-- KROK 4 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <h2>Klasa Shelter — schronisko z kolekcją</h2>
+      <span class="points">8 pkt</span>
+    </div>
+    <p>Napisz klasę <strong><code>Shelter</code></strong> posiadającą:</p>
+    <ul>
+      <li>prywatne pole <code>String name</code> — nazwa schroniska</li>
+      <li>prywatną listę <code>List&lt;Cat&gt; cats</code> — lista kotów</li>
+      <li>konstruktor przyjmujący nazwę schroniska</li>
+    </ul>
+    <p>W klasie <code>Shelter</code> napisz metody:</p>
+    <ul>
+      <li><code>void addCat(Cat cat)</code> — dodaje kota do listy</li>
+      <li><code>void loadFromCsv(String path)</code> — wczytuje koty z pliku i dodaje do listy (użyj <code>Cat.fromCsv()</code>)</li>
+      <li><code>List&lt;Cat&gt; getCatsOlderThan(int age)</code> — zwraca listę kotów starszych niż podany wiek</li>
+      <li><code>Cat getOldestCat()</code> — zwraca najstarszego kota, lub <code>null</code> jeśli schronisko jest puste</li>
+    </ul>
+
+    <div class="hint">Do <code>getOldestCat()</code> możesz użyć streamu: <code>cats.stream().max(Comparator.comparingInt(Cat::getAge))</code> zwraca <code>Optional</code> — użyj <code>.orElse(null)</code>.</div>
+  </div>
+
+  <!-- KROK 5 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num purple">5</div>
+      <h2>Interfejs Adoptable i sortowanie</h2>
+      <span class="points">7 pkt</span>
+    </div>
+    <p>Zmodyfikuj klasę <code>Cat</code> tak, aby implementowała interfejs <strong><code>Comparable&lt;Cat&gt;</code></strong>. Koty powinny być porządkowane <strong>rosnąco według wieku</strong> (od najmłodszego).</p>
+
+    <p>W klasie <code>Shelter</code> napisz metodę:</p>
+    <ul>
+      <li><code>List&lt;Cat&gt; getSortedByAge()</code> — zwraca nową listę kotów posortowaną od najmłodszego do najstarszego</li>
+      <li><code>List&lt;Cat&gt; getSortedByName()</code> — zwraca nową listę posortowaną alfabetycznie po imieniu</li>
+    </ul>
+
+    <div class="hint"><code>compareTo</code> powinno zwracać <code>this.age - other.age</code> dla sortowania rosnącego.</div>
+  </div>
+
+  <!-- KROK 6 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num green">6</div>
+      <h2>Klasa wewnętrzna AdoptionRecord</h2>
+      <span class="points">7 pkt</span>
+    </div>
+    <p>Wewnątrz klasy <code>Shelter</code> zdefiniuj <strong>publiczną klasę wewnętrzną</strong> <code>AdoptionRecord</code> posiadającą:</p>
+    <ul>
+      <li>publiczne, ostateczne pola: <code>Cat cat</code>, <code>String adopterName</code>, <code>LocalDate date</code></li>
+      <li>konstruktor ustawiający wszystkie pola</li>
+    </ul>
+    <p>W klasie <code>Shelter</code> dodaj:</p>
+    <ul>
+      <li>prywatną listę <code>List&lt;AdoptionRecord&gt; adoptions</code></li>
+      <li>metodę <code>void adopt(Cat cat, String adopterName) throws TooYoungForAdoptionException</code> — sprawdza czy kot ma co najmniej 2 lata (<code>checkAdoptionAge(2)</code>), usuwa kota z listy kotów schroniska, tworzy rekord adopcji z dzisiejszą datą i dodaje do listy adopcji</li>
+      <li>metodę <code>List&lt;AdoptionRecord&gt; getAdoptions()</code> — zwraca listę adopcji</li>
+    </ul>
+  </div>
+
+  <!-- KROK 7 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <h2>Zapis do pliku — raport schroniska</h2>
+      <span class="points">5 pkt</span>
+    </div>
+    <p>W klasie <code>Shelter</code> napisz metodę <code>void saveReport(String path)</code>, która zapisuje do pliku tekstowego raport schroniska w formacie:</p>
+    <div class="csv-box">Schronisko: Kocia Przystań
+Liczba kotów: 4
+---
+Mruczek, 3 lata, indoor
+Łatka, 5 lat, outdoor
+Zefir, 2 lata, indoor
+Burek, 7 lat, outdoor
+---
+Adopcje: 1
+Ciastek -> Jan Kowalski (2026-05-21)</div>
+
+    <p>Koty w raporcie powinny być posortowane od najstarszego.</p>
+    <div class="hint">Użyj <code>PrintWriter</code> i <code>Files.newBufferedWriter(Path.of(path))</code>. Pamiętaj o <code>try-with-resources</code>.</div>
+  </div>
+
+  <!-- KROK 8 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num purple">8</div>
+      <h2>Statystyki — programowanie funkcyjne</h2>
+      <span class="points">3 pkt</span>
+    </div>
+    <p>W klasie <code>Shelter</code> napisz metody używające <strong>Stream API</strong>:</p>
+    <ul>
+      <li><code>long countIndoorCats()</code> — liczba kotów domowych (<code>IndoorCat</code>)</li>
+      <li><code>double averageAge()</code> — średni wiek kotów w schronisku</li>
+      <li><code>List&lt;String&gt; getAllNames()</code> — lista imion wszystkich kotów posortowana alfabetycznie</li>
+    </ul>
+
+    <pre><code><span class="cmt">// Podpowiedź do countIndoorCats:</span>
+cats.stream()
+    .filter(c -> c <span class="kw">instanceof</span> <span class="type">IndoorCat</span>)
+    .count();
+
+<span class="cmt">// Podpowiedź do averageAge:</span>
+cats.stream()
+    .mapToInt(<span class="type">Cat</span>::getAge)
+    .average()
+    .orElse(<span class="num">0.0</span>);</code></pre>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PUNKTACJA -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num" style="background:#6d6875">★</div>
+      <h2>Punktacja</h2>
+    </div>
+    <table class="score-table">
+      <tr><th>Krok</th><th>Co oceniane</th><th>Punkty</th></tr>
+      <tr><td>1</td><td>Klasa abstrakcyjna Cat + IndoorCat + OutdoorCat</td><td>5</td></tr>
+      <tr><td>2</td><td>fromCsvLine() + fromCsv() — wczytywanie pliku</td><td>10</td></tr>
+      <tr><td>3</td><td>TooYoungForAdoptionException + checkAdoptionAge()</td><td>5</td></tr>
+      <tr><td>4</td><td>Klasa Shelter z kolekcją i metodami</td><td>8</td></tr>
+      <tr><td>5</td><td>Comparable + getSortedByAge() + getSortedByName()</td><td>7</td></tr>
+      <tr><td>6</td><td>Klasa wewnętrzna AdoptionRecord + adopt()</td><td>7</td></tr>
+      <tr><td>7</td><td>saveReport() — zapis do pliku</td><td>5</td></tr>
+      <tr><td>8</td><td>Stream API — statystyki</td><td>3</td></tr>
+      <tr class="total"><td colspan="2">Łącznie</td><td>50</td></tr>
+    </table>
+  </div>
+
+  <div class="emoji-divider">🐱 🐾 🐱 🐾 🐱</div>
+
+  <!-- PODPOWIEDŹ STRUKTURY -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num" style="background:#81b29a">?</div>
+      <h2>Sugerowana struktura projektu</h2>
+    </div>
+    <pre><code><span class="type">Cat</span>.java                  <span class="cmt">// klasa abstrakcyjna</span>
+<span class="type">IndoorCat</span>.java             <span class="cmt">// dziedziczy po Cat</span>
+<span class="type">OutdoorCat</span>.java            <span class="cmt">// dziedziczy po Cat</span>
+<span class="type">TooYoungForAdoptionException</span>.java
+<span class="type">Shelter</span>.java               <span class="cmt">// zawiera AdoptionRecord jako klasę wewnętrzną</span>
+<span class="type">Main</span>.java                  <span class="cmt">// testowanie</span>
+cats.csv                   <span class="cmt">// plik z danymi</span></code></pre>
+
+    <p>W metodzie <code>Main.main()</code> przetestuj każdy krok — stwórz schronisko, wczytaj koty, spróbuj adoptować za młodego kota (złap wyjątek), posortuj, zapisz raport.</p>
+  </div>
+
+</div>
+</body>
+</html>

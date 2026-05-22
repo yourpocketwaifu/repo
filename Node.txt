@@ -1,0 +1,24 @@
+Node<T> to węzeł — podstawowy element budulcowy listy wiązanej.
+Wyobraź sobie że zamiast tablicy gdzie elementy siedzą obok siebie w pamięci, masz łańcuch pudełek gdzie każde pudełko zna adres następnego:
+[Mruczek | →] → [Burek | →] → [Łatka | null]
+Każde pudełko to właśnie Node:
+
+
+javapublic class Node<T> {
+    T value;        // zawartość — jakiś obiekt (kot, liczba, cokolwiek)
+    Node<T> next;   // wskaźnik na następny węzeł (null = koniec)
+
+    public Node(T value) {
+        this.value = value;
+        this.next = null;
+    }
+}
+
+
+T to generyk — oznacza "jakiś typ", który podasz przy tworzeniu:
+javaNode<Cat> node = new Node<>(mruczek);  // węzeł przechowujący kota
+Node<Integer> node2 = new Node<>(42);  // węzeł przechowujący liczbę
+
+Po co to, skoro mamy ArrayList?
+ArrayList w środku to tablica — gdy się zapełni, Java musi stworzyć większą i przekopiować wszystko. Lista wiązana z Node dodaje element w stałym czasie bo po prostu doczepie nowe pudełko na końcu łańcucha.
+W praktyce na kolokwium Node<T> pojawia się gdy prowadzący każe zaimplementować własną strukturę danych zamiast używać gotowego ArrayList.
